@@ -152,6 +152,20 @@
         text-align: center;
     }
 
+    /* Caméra regardée : clignote comme sur le plan de FNAF 1. Les couleurs
+       passent par l'animation, qui l'emporte sur le fond posé en style par
+       Animatronic.draw(). */
+    .camera.active {
+        border-color: #d9ff9a;
+        color: #000;
+        animation: camera-map-active 1s steps(1) infinite;
+    }
+
+    @keyframes camera-map-active {
+        0%, 49% { background: #8fd14f; }
+        50%, 100% { background: #4c7a24; }
+    }
+
     .camera:hover {
         border: 1px outset #999;
         color: lightblue;

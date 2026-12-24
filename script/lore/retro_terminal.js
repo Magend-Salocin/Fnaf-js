@@ -174,26 +174,37 @@ class RetroTerminal {
             TerminalAudio.stopAll();
 
             overlay.remove();
+            TouchControls.hideCloseButton();
 
             settings.onClose?.();
         };
 
-        closeButton.addEventListener(
-            "click",
-            () => {
+        // Les fermetures passent par handle.close : shell() le remplace pour
+        // arrêter aussi ses minuteries.
+        const handle = {
+            overlay,
+            terminal,
+            content: contentNode,
+            close
+        };
 
-                TerminalAudio.play(TERMINAL_CUES.toggle);
+        const closeWithSound = () => {
+            TerminalAudio.play(TERMINAL_CUES.toggle);
+            handle.close();
+        };
 
-                close();
-            }
-        );
+        closeButton.addEventListener("click", closeWithSound);
+
+        // Au doigt, la croix est trop petite : un bouton du style du
+        // panneau caméra la remplace (script/mechanics/touch_controls.js).
+        TouchControls.showCloseButton("terminalLabel", closeWithSound);
 
         overlay.addEventListener(
             "click",
             e => {
 
                 if (e.target === overlay) {
-                    close();
+                    handle.close();
                 }
             }
         );
@@ -204,12 +215,7 @@ class RetroTerminal {
             contentNode.textContent = content;
         }
 
-        return {
-            overlay,
-            terminal,
-            content: contentNode,
-            close
-        };
+        return handle;
     }
 
     static menu(options = {}) {
@@ -410,6 +416,7 @@ class RetroTerminal {
                     spellcheck="false"
                 />
             </div>
+            <div class="retro-shell-commands"></div>
         `;
 
         const terminal = RetroTerminal.show(html, {
@@ -426,6 +433,14 @@ class RetroTerminal {
 
         const log = terminal.content.querySelector(".retro-shell-log");
         const input = terminal.content.querySelector(".retro-shell-input");
+        const commandBar = terminal.content.querySelector(".retro-shell-commands");
+
+        // Au doigt, le clavier virtuel cache la moitié de l'écran : les
+        // commandes disponibles (options.quickCommands, la liste de HELP)
+        // deviennent des boutons et la ligne de saisie disparaît.
+        const useCommandButtons =
+            TouchControls.isTouchUi && typeof options.quickCommands === "function";
+        terminal.content.classList.toggle("retro-shell-touch", useCommandButtons);
 
         // Fonction utilitaire pour scroller vers le bas
         const scrollToBottom = () => {
@@ -619,6 +634,8 @@ class RetroTerminal {
                     ? options.onCommand(raw)
                     : null;
 
+            renderCommandButtons();
+
             if (!result) return;
 
             if (result.root) {
@@ -648,6 +665,21 @@ class RetroTerminal {
             }
         };
 
+        // Reconstruite après chaque commande : l'heure et les anomalies
+        // ouvrent de nouvelles archives en cours de nuit.
+        function renderCommandButtons() {
+            if (!useCommandButtons) return;
+
+            commandBar.replaceChildren(...options.quickCommands().map(cmd => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "retro-shell-command";
+                button.textContent = cmd;
+                button.addEventListener("click", () => runCommand(cmd));
+                return button;
+            }));
+        }
+
         const handleSubmit = () => {
             const raw = input.value;
             if (raw.trim() === "") return;
@@ -668,7 +700,11 @@ class RetroTerminal {
             }
         }
 
-        input.focus();
+        if (useCommandButtons) {
+            renderCommandButtons();
+        } else {
+            input.focus();
+        }
 
         /* -----------------------------------------------------
            ÉVÉNEMENT ALÉATOIRE SPONTANÉ (narratif)
@@ -806,7 +842,9 @@ class RetroTerminal {
             }
         });
 
-        terminal.terminal.addEventListener("click", () => input.focus());
+        if (!useCommandButtons) {
+            terminal.terminal.addEventListener("click", () => input.focus());
+        }
 
         return terminal;
     }

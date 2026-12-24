@@ -60,11 +60,25 @@ body {
    tiers environ : 66 px dans la page font 44 px réels, le minimum pour un
    doigt. */
 
-/* Le plan est remplacé par la barre de caméras : ses boutons de 14 px
-   (21 px une fois le plan agrandi) restent trop petits au doigt, et les
-   caméras voisines (2A/2B) sont trop proches pour agrandir leurs zones. */
+/* On change de caméra par la barre : les boutons du plan (14 px) restent
+   trop petits au doigt, et les caméras voisines (2A/2B) trop proches pour
+   agrandir leurs zones. Le plan reste affiché en bas à droite, au-dessus
+   de la barre, pour situer la caméra regardée. */
 html.touch-ui #cameraLayout {
-    visibility: hidden;
+    right: 12px;
+    bottom: 86px;
+    width: 350px;
+    height: 300px;
+    pointer-events: none;
+}
+
+html.touch-ui #cameraLayout .camera {
+    pointer-events: auto;
+}
+
+html.touch-ui .map-container {
+    transform: scale(1.25);
+    transform-origin: bottom right;
 }
 
 .camera-quick {
@@ -113,6 +127,90 @@ html.touch-ui #camera-name {
 /* Portes et lumières : zones agrandies sans changer l'affichage. Porte et
    lumière d'un même côté sont à 77 px l'une de l'autre pour 50 px de haut :
    12 px de plus en haut et en bas ne les fait pas se chevaucher. */
+/* Bouton de fermeture du terminal et du lecteur de cassettes : même place
+   et même style que #camera-panel, qu'il recouvre. */
+#touch-close {
+    position: fixed;
+    top: 8px;
+    right: 260px;
+    z-index: 1000001;
+    width: 220px;
+    height: 63px;
+    padding: 7px 10px 9px;
+    border: 1px solid #3a6d85;
+    border-radius: 2px;
+    background-color: #080808;
+    box-shadow: 0 0 18px rgba(0, 80, 120, 0.45), inset 0 0 12px rgba(40, 170, 255, 0.12);
+    color: #66c8ff;
+    font-family: 'Press Start 2P', monospace;
+    text-align: left;
+    touch-action: manipulation;
+}
+
+#touch-close[hidden] {
+    display: none;
+}
+
+#touch-close::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+}
+
+#touch-close .camera-led {
+    background: #66f2ff;
+    box-shadow: 0 0 10px rgba(102, 242, 255, 0.9);
+    animation: camera-led-blink 0.55s steps(2, start) infinite;
+}
+
+/* La croix est remplacée par #touch-close. */
+html.touch-ui .retro-close,
+html.touch-ui .tape-scene .vx90-close {
+    visibility: hidden;
+}
+
+/* Terminal : commandes en boutons, sans ligne de saisie. */
+.retro-shell-commands {
+    display: none;
+}
+
+.retro-shell-touch .retro-shell-inputline {
+    display: none;
+}
+
+.retro-shell-touch .retro-shell-log {
+    height: min(300px, calc(70vh - 210px));
+}
+
+.retro-shell-touch .retro-shell-commands {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    /* Deux rangées visibles, les suivantes défilent. */
+    max-height: 138px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-top: 6px;
+    border-top: 1px solid rgba(0, 255, 102, 0.25);
+}
+
+.retro-shell-command {
+    min-height: 60px;
+    padding: 4px;
+    border: 1px solid rgba(0, 255, 102, 0.45);
+    border-radius: 2px;
+    background: rgba(0, 40, 16, 0.6);
+    color: var(--rc-green, #00ff66);
+    font-family: var(--rc-font-mono, Consolas, "Courier New", monospace);
+    font-size: 15px;
+    word-break: break-all;
+    touch-action: manipulation;
+}
+
+.retro-shell-command:active {
+    background: rgba(0, 120, 48, 0.7);
+}
+
 html.touch-ui .btndoorAndLight::after {
     content: "";
     position: absolute;

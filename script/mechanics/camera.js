@@ -222,6 +222,13 @@ function showCloseCamera(){
  * Activer une caméra spécifique
  * @param {string} cameraId - L'identifiant de la caméra à activer
  */
+/** Met en surbrillance sur le plan la caméra regardée (#cam1a, #cam3...). */
+function highlightMapCamera(cameraId) {
+  document.querySelectorAll('#cameraLayout .camera').forEach(element => {
+    element.classList.toggle('active', element.id === `cam${cameraId}`);
+  });
+}
+
 function activateCamera(cameraId) {
   const camera = cameras.find(c => c.id === cameraId);
   if (camera && camera.isAvailable && power > 0) {
@@ -229,6 +236,7 @@ function activateCamera(cameraId) {
     updateOfficeDoorVisibility();
     updateViewDependentHud();
     activeCamera = cameraId; // Définit la caméra active
+    highlightMapCamera(cameraId);
     TouchControls.onCameraChanged(cameraId);
     if (typeof RandomEvents !== 'undefined') {
       RandomEvents.notifyCameraSwitch(cameraId); // Notifie du changement de caméra

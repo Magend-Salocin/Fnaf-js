@@ -588,6 +588,8 @@ const TapeScene = (() => {
     els.scene.setAttribute("aria-hidden", "false");
     renderTapeCondition();
     startInstruments();
+    // Au doigt, la croix est trop petite : bouton du style du panneau caméra.
+    TouchControls.showCloseButton("tapeLabel", close);
   }
 
   function close(){
@@ -597,6 +599,7 @@ const TapeScene = (() => {
       els.scene.hidden = true;
       els.scene.setAttribute("aria-hidden", "true");
     }
+    TouchControls.hideCloseButton();
     stopInstruments();
   }
 

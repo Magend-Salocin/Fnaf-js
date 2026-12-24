@@ -60,6 +60,7 @@ function openInfoComputerPanel() {
       title: "ARCHIVES // ACCES NON REFERENCE",
       intro: "Connexion établie...\nTapez HELP pour les commandes publiques.",
       onCommand: raw => LoreCore.handleCommand(raw),
+      quickCommands: () => LoreCore.listAvailableCommands(),
       idleEvent: () => LoreCore.idleEvent(),
       idleIntervalMs: 5000,
       typewriterSpeed: 14,

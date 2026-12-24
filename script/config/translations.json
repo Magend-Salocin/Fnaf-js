@@ -23,7 +23,10 @@
         "cameraFeedLabel": "FLUX CAM",
         "cameraFeedLive": "EN DIRECT",
         "cameraFeedRecharge": "RECHARGE",
-        "tapeFooter": "CLIQUE POUR OUVRIR"
+        "tapeFooter": "CLIQUE POUR OUVRIR",
+        "terminalLabel": "TERMINAL FZ-11",
+        "tapeLabel": "ANALYSEUR VX-90",
+        "touchFooterClose": "TOUCHER POUR FERMER"
       },
       "powerPanel": {
         "officePrefix": "BUREAU",
@@ -105,7 +108,10 @@
         "cameraFeedLabel": "CAM FEED",
         "cameraFeedLive": "LIVE",
         "cameraFeedRecharge": "RECHARGING",
-        "tapeFooter": "CLICK TO OPEN"
+        "tapeFooter": "CLICK TO OPEN",
+        "terminalLabel": "FZ-11 TERMINAL",
+        "tapeLabel": "VX-90 ANALYZER",
+        "touchFooterClose": "TAP TO CLOSE"
       },
       "powerPanel": {
         "officePrefix": "OFFICE",
