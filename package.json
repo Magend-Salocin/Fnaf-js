@@ -10,7 +10,8 @@
     "web": "node tools/web-server.js",
     "build-web": "node tools/build-web.js",
     "key": "node tools/access-key.js",
-    "bruit": "node tools/bruit/generer_bruit.js"
+    "bruit": "node tools/bruit/generer_bruit.js",
+    "portes": "node tools/portes/bandes_portes.js"
   },
   "build": {
     "appId": "com.fnaf.remake",

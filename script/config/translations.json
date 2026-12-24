@@ -26,7 +26,8 @@
         "tapeFooter": "CLIQUE POUR OUVRIR",
         "terminalLabel": "TERMINAL FZ-11",
         "tapeLabel": "ANALYSEUR VX-90",
-        "touchFooterClose": "TOUCHER POUR FERMER"
+        "touchFooterClose": "TOUCHER POUR FERMER",
+        "tapePlaying": "EN LECTURE"
       },
       "powerPanel": {
         "officePrefix": "BUREAU",
@@ -111,7 +112,8 @@
         "tapeFooter": "CLICK TO OPEN",
         "terminalLabel": "FZ-11 TERMINAL",
         "tapeLabel": "VX-90 ANALYZER",
-        "touchFooterClose": "TAP TO CLOSE"
+        "touchFooterClose": "TAP TO CLOSE",
+        "tapePlaying": "PLAYING"
       },
       "powerPanel": {
         "officePrefix": "OFFICE",

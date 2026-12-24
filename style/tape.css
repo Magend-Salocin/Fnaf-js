@@ -424,10 +424,11 @@
 
 /* Écran tactile (html.touch-ui, script/mechanics/touch_controls.js) : la
    page fait 1280 x 592 environ sur iPhone en paysage, le lecteur faisait
-   710 px de haut et Lecture/Stop sortaient de l'écran. L'en-tête garde sa
-   hauteur : le bouton de fermeture (#touch-close) s'y pose, à la place de
-   l'état de l'unité. */
-html.touch-ui .tape-scene .vx90-overlay{ align-items: flex-start; padding: 4px; }
+   710 px de haut et Lecture/Stop sortaient de l'écran. Il reste centré
+   verticalement. L'en-tête garde sa hauteur : le bouton de fermeture
+   (#touch-close), en haut à droite, s'y pose à la place de l'état de
+   l'unité. */
+html.touch-ui .tape-scene .vx90-overlay{ padding: 4px; }
 html.touch-ui .tape-scene .vx90{ width: 100%; }
 /* Le bouton du son, fixé en haut à gauche, recouvrait le titre. */
 html.touch-ui .tape-scene .vx90-header{ padding-left: 72px; }

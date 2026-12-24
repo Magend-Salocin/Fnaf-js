@@ -127,12 +127,13 @@ html.touch-ui #camera-name {
 /* Portes et lumières : zones agrandies sans changer l'affichage. Porte et
    lumière d'un même côté sont à 77 px l'une de l'autre pour 50 px de haut :
    12 px de plus en haut et en bas ne les fait pas se chevaucher. */
-/* Bouton de fermeture du terminal et du lecteur de cassettes : même place
-   et même style que #camera-panel, qu'il recouvre. */
+/* Bouton de fermeture du terminal et du lecteur de cassettes : style de
+   #camera-panel, en haut à droite. Le cadre clignote avec le voyant pour
+   qu'on le repère tout de suite. */
 #touch-close {
     position: fixed;
     top: 8px;
-    right: 260px;
+    right: 12px;
     z-index: 1000001;
     width: 220px;
     height: 63px;
@@ -145,6 +146,18 @@ html.touch-ui #camera-name {
     font-family: 'Press Start 2P', monospace;
     text-align: left;
     touch-action: manipulation;
+    animation: touch-close-frame 1.1s steps(1) infinite;
+}
+
+@keyframes touch-close-frame {
+    0%, 49% {
+        border-color: #66f2ff;
+        box-shadow: 0 0 18px rgba(102, 242, 255, 0.55), inset 0 0 12px rgba(40, 170, 255, 0.18);
+    }
+    50%, 100% {
+        border-color: #2a4a5a;
+        box-shadow: 0 0 8px rgba(0, 80, 120, 0.3), inset 0 0 8px rgba(40, 170, 255, 0.06);
+    }
 }
 
 #touch-close[hidden] {
@@ -174,28 +187,37 @@ html.touch-ui .tape-scene .vx90-close {
     display: none;
 }
 
-.retro-shell-touch .retro-shell-inputline {
+.retro-shell-touch .retro-shell-inputline,
+.retro-shell-touch + .retro-cursor {
     display: none;
 }
 
 .retro-shell-touch .retro-shell-log {
-    height: min(300px, calc(70vh - 210px));
+    height: calc(70vh - 130px);
 }
 
+/* Une seule rangée en bas, qu'on fait glisser du doigt : le document
+   garde le plus de place possible. */
 .retro-shell-touch .retro-shell-commands {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    display: flex;
     gap: 6px;
-    /* Deux rangées visibles, les suivantes défilent. */
-    max-height: 138px;
-    overflow-y: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: none;
+    touch-action: pan-x;
     padding-top: 6px;
     border-top: 1px solid rgba(0, 255, 102, 0.25);
 }
 
+.retro-shell-touch .retro-shell-commands::-webkit-scrollbar {
+    display: none;
+}
+
 .retro-shell-command {
-    min-height: 60px;
+    flex: 0 0 auto;
+    min-width: 150px;
+    min-height: 56px;
+    padding: 4px 12px;
     padding: 4px;
     border: 1px solid rgba(0, 255, 102, 0.45);
     border-radius: 2px;
@@ -203,8 +225,8 @@ html.touch-ui .tape-scene .vx90-close {
     color: var(--rc-green, #00ff66);
     font-family: var(--rc-font-mono, Consolas, "Courier New", monospace);
     font-size: 15px;
-    word-break: break-all;
-    touch-action: manipulation;
+    white-space: nowrap;
+    touch-action: pan-x;
 }
 
 .retro-shell-command:active {

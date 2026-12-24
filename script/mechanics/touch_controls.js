@@ -84,16 +84,23 @@ const TouchControls = (() => {
    * lecteur de cassettes). Sans effet à la souris.
    * @param {string} labelKey Clé de translations.panels pour le titre
    * @param {Function} onClose Appelée au toucher
+   * @param {string} [statusKey] Clé de translations.panels pour l'état
    */
-  function showCloseButton(labelKey, onClose) {
+  function showCloseButton(labelKey, onClose, statusKey = 'cameraOnline') {
     if (!isTouchUi) return;
     if (!closeButton) buildCloseButton();
 
     closeAction = onClose;
     closeButton.querySelector('.camera-panel-label').textContent = panelText(labelKey, '');
-    closeButton.querySelector('.camera-panel-status').textContent = panelText('cameraOnline', 'ONLINE');
+    setCloseButtonStatus(statusKey);
     closeButton.querySelector('.camera-panel-footer').textContent = panelText('touchFooterClose', 'TAP TO CLOSE');
     closeButton.hidden = false;
+  }
+
+  /** Change l'état affiché (ex. lecteur : prêt, en lecture). */
+  function setCloseButtonStatus(statusKey) {
+    if (!closeButton) return;
+    closeButton.querySelector('.camera-panel-status').textContent = panelText(statusKey, '');
   }
 
   /** Masque le bouton de fermeture (la fenêtre s'est refermée autrement). */
@@ -107,6 +114,7 @@ const TouchControls = (() => {
     buildCameraStrip,
     onCameraChanged,
     showCloseButton,
+    setCloseButtonStatus,
     hideCloseButton
   };
 })();

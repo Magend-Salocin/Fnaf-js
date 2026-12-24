@@ -36,6 +36,40 @@ const doors = {
     right: { isClosed: false, value: 0, element: document.getElementById('_right') }
 };
 
+/**
+ * Animations des portes : bandes verticales de 14 images tirées des GIF
+ * d'origine (npm run portes, tools/portes/bandes_portes.js). Un GIF qui ne
+ * joue qu'une fois ne se rejouait pas toujours quand on le réaffichait :
+ * la porte semblait ne pas bouger. La bande est animée en CSS
+ * (.door-strip.door-anim, style/style.css) et préchargée ici, pour que le
+ * premier toucher ne la télécharge pas.
+ * Bande `_1` : la porte se ferme ; bande `_0` : elle s'ouvre.
+ */
+const doorStripSources = side => [0, 1].map(value => `images/_doors/${side}_door_${value}_bande.png`);
+const preloadedDoorStrips = ['left', 'right'].flatMap(doorStripSources).map(src => {
+    const image = new Image();
+    image.src = src;
+    return image;
+});
+
+/**
+ * Affiche une porte dans l'état `value` (0 ouverte, 1 fermée).
+ * @param {string} side 'left' ou 'right'
+ * @param {number} value État final de la porte
+ * @param {boolean} animate Joue l'animation, sinon affiche la dernière image
+ */
+function renderDoor(side, value, animate) {
+    const element = document.getElementById(`${side}-door`);
+    if (!element) return;
+
+    element.style.backgroundImage = `url("${doorStripSources(side)[value]}")`;
+    element.classList.remove('door-anim');
+    if (!animate) return;
+    // Relit la mise en page pour que l'animation reparte du début.
+    void element.offsetWidth;
+    element.classList.add('door-anim');
+}
+
 function setDoorPanelVisibility(side, isVisible) {
     const door = doors[side];
     if (!door || !door.element) return;
@@ -177,7 +211,7 @@ function toggleDoor(location) {
     // Mise à jour des images
     const lightState = location === 'right' ? rightLight.value : leftLight.value;
     document.getElementById(`${location}-switch`).src =`images/_switch_door/${location}_switch_door_${door.value}_light_${lightState}.png`;
-    document.getElementById(`${location}-door`).src =`images/_doors/${location}_door_${door.value}.gif`;
+    renderDoor(location, door.value, true);
 }
 
 /**

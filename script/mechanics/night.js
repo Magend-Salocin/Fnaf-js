@@ -310,8 +310,8 @@ function resetOfficeState() {
   leftLight.disabled = false;
   rightLight.disabled = false;
 
-  document.getElementById('left-door').src = 'images/_doors/left_door_0.gif';
-  document.getElementById('right-door').src = 'images/_doors/right_door_0.gif';
+  renderDoor('left', 0, false);
+  renderDoor('right', 0, false);
   document.getElementById('left-switch').src = 'images/_switch_door/left_switch_door_0_light_0.png';
   document.getElementById('right-switch').src = 'images/_switch_door/right_switch_door_0_light_0.png';
 

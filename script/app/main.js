@@ -87,8 +87,10 @@ function setupEventListeners() {
   TouchControls.buildCameraStrip();
 
   /*Gestion des portes*/
-  document.getElementById('left-door-toggle').addEventListener('click', () => toggleDoor('left'));
-  document.getElementById('right-door-toggle').addEventListener('click', () => toggleDoor('right'));
+  // pointerdown : au doigt, click n'arrive qu'au relâché, la porte
+  // semblait en retard.
+  document.getElementById('left-door-toggle').addEventListener('pointerdown', () => toggleDoor('left'));
+  document.getElementById('right-door-toggle').addEventListener('pointerdown', () => toggleDoor('right'));
   
   /*Gestion des lumières*/
   setupLightToggle(leftLight);

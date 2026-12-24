@@ -527,9 +527,16 @@ const TapeScene = (() => {
   /* -------------------------------------------------------------------
    * 13. Centralisation des changements d'état -> mise à jour de l'UI
    * ------------------------------------------------------------------- */
+  /** État affiché sur le bouton de fermeture tactile. */
+  function tapeStatusKey(){
+    return currentState === STATE.PLAYING ? "tapePlaying" : "cameraStatus";
+  }
+
   function setState(newState){
     currentState = newState;
     els.player.dataset.state = newState;
+    // Lecteur fermé, le bouton appartient peut-être au terminal.
+    if (isOpen()) TouchControls.setCloseButtonStatus(tapeStatusKey());
 
     switch(newState){
 
@@ -589,7 +596,7 @@ const TapeScene = (() => {
     renderTapeCondition();
     startInstruments();
     // Au doigt, la croix est trop petite : bouton du style du panneau caméra.
-    TouchControls.showCloseButton("tapeLabel", close);
+    TouchControls.showCloseButton("tapeLabel", close, tapeStatusKey());
   }
 
   function close(){

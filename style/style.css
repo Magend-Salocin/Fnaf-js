@@ -567,6 +567,26 @@ button {
   height: 100%;
 }
 
+/* Bande de 14 images, une sous l'autre, chacune étirée au cadre de la porte
+   comme l'était le GIF. Au repos : dernière image (porte ouverte au
+   lancement). Animation : 14 images en 280 ms, la durée du GIF. */
+.door-strip {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 1400%;
+  background-position: 0 100%;
+}
+
+.door-strip.door-anim {
+  animation: door-strip 280ms steps(14, jump-none) forwards;
+}
+
+@keyframes door-strip {
+  from { background-position: 0 0%; }
+  to { background-position: 0 100%; }
+}
+
 .left-door-opened {
   top: 0%;
   position: absolute;
