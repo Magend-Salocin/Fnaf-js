@@ -1,0 +1,227 @@
+{
+  "comment": "Presets du bruit vidéo des caméras. `npm run bruit` génère pour chaque preset une animation WebP en boucle (images/_cam/noise/<preset>.webp) ; `npm run bruit -- <preset>` n'en refait qu'un. Les effets reprennent l'ancien drawParasites() : grain (points gris, `density` = un point pour N pixels, `size` en pixels, `alpha` [min, max]), bands (bandes horizontales aléatoires, une pour `density` px de hauteur), verticalLines (une ligne pour `density` px de largeur), flicker (multiplicateur d'opacité tiré à chaque image), flashChance (probabilité qu'une image soit voilée de blanc). `background` remplit l'image avant les effets (null = transparent). `quality` (facultatif) remplace la qualité WebP de `output` pour ce preset : les presets opaques, chargés de grain, pèsent lourd à qualité égale. `seed` fixe le tirage : relancer l'outil donne le même fichier. Les mesures sont en pixels de scène (1200 x 720) ; le fichier est rendu `output.scale` fois plus petit et agrandi à l'affichage, ce qui divise son poids. `scanlines` et `trackingBand` ne sont pas cuits dans le fichier : `scanlines` (une ligne claire tous les `spacing` px, opacité `alpha`) est un dégradé CSS fixe, et `trackingBand` : c'est la bande claire qui descend lentement, jouée en CSS par le moteur de scènes (hauteur en px de scène, opacité, durée d'un passage en secondes).",
+  "output": {
+    "dir": "images/_cam/noise",
+    "width": 1200,
+    "height": 720,
+    "quality": 55,
+    "scale": 2
+  },
+  "presets": {
+    "cam_leger": {
+      "frames": 10,
+      "fps": 12,
+      "seed": 11,
+      "background": null,
+      "flicker": [
+        0.9,
+        1
+      ],
+      "grain": {
+        "density": 950,
+        "size": [
+          1,
+          2
+        ],
+        "alpha": [
+          0.04,
+          0.18
+        ]
+      },
+      "scanlines": {
+        "spacing": 6,
+        "alpha": 0.025
+      },
+      "bands": {
+        "density": 260,
+        "height": [
+          2,
+          5
+        ],
+        "alpha": [
+          0.01,
+          0.035
+        ]
+      },
+      "verticalLines": null,
+      "flashChance": 0,
+      "trackingBand": {
+        "height": 28,
+        "alpha": 0.1,
+        "duration": 9
+      }
+    },
+    "cam_moyen": {
+      "frames": 10,
+      "fps": 12,
+      "seed": 22,
+      "background": null,
+      "flicker": [
+        0.85,
+        1
+      ],
+      "grain": {
+        "density": 700,
+        "size": [
+          1,
+          2
+        ],
+        "alpha": [
+          0.05,
+          0.22
+        ]
+      },
+      "scanlines": {
+        "spacing": 5,
+        "alpha": 0.03
+      },
+      "bands": {
+        "density": 200,
+        "height": [
+          2,
+          7
+        ],
+        "alpha": [
+          0.015,
+          0.06
+        ]
+      },
+      "verticalLines": {
+        "density": 900,
+        "alpha": 0.03
+      },
+      "flashChance": 0.1,
+      "trackingBand": {
+        "height": 32,
+        "alpha": 0.12,
+        "duration": 8
+      }
+    },
+    "cam_fort": {
+      "frames": 10,
+      "fps": 12,
+      "seed": 33,
+      "background": null,
+      "flicker": [
+        0.8,
+        1
+      ],
+      "grain": {
+        "density": 340,
+        "size": [
+          1,
+          3
+        ],
+        "alpha": [
+          0.06,
+          0.3
+        ]
+      },
+      "scanlines": {
+        "spacing": 3,
+        "alpha": 0.05
+      },
+      "bands": {
+        "density": 140,
+        "height": [
+          3,
+          10
+        ],
+        "alpha": [
+          0.03,
+          0.09
+        ]
+      },
+      "verticalLines": {
+        "density": 650,
+        "alpha": 0.05
+      },
+      "flashChance": 0.1,
+      "trackingBand": {
+        "height": 40,
+        "alpha": 0.14,
+        "duration": 6
+      }
+    },
+    "recharge": {
+      "frames": 8,
+      "fps": 12,
+      "seed": 44,
+      "background": "#000000",
+      "flicker": [
+        0.85,
+        1
+      ],
+      "grain": {
+        "density": 120,
+        "size": [
+          2,
+          3
+        ],
+        "alpha": [
+          0.05,
+          0.6
+        ]
+      },
+      "scanlines": {
+        "spacing": 4,
+        "alpha": 0.05
+      },
+      "bands": {
+        "density": 120,
+        "height": [
+          3,
+          12
+        ],
+        "alpha": [
+          0.03,
+          0.12
+        ]
+      },
+      "verticalLines": null,
+      "flashChance": 0,
+      "trackingBand": null,
+      "quality": 35
+    },
+    "coupure": {
+      "frames": 4,
+      "fps": 20,
+      "seed": 55,
+      "background": "#101010",
+      "flicker": [
+        0.9,
+        1
+      ],
+      "grain": {
+        "density": 50,
+        "size": [
+          2,
+          4
+        ],
+        "alpha": [
+          0.2,
+          0.9
+        ]
+      },
+      "scanlines": {
+        "spacing": 3,
+        "alpha": 0.08
+      },
+      "bands": {
+        "density": 60,
+        "height": [
+          4,
+          20
+        ],
+        "alpha": [
+          0.1,
+          0.35
+        ]
+      },
+      "verticalLines": null,
+      "flashChance": 0,
+      "trackingBand": null,
+      "quality": 35
+    }
+  }
+}
