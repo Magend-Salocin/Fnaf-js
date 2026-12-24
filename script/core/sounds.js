@@ -57,11 +57,16 @@ const PRELOAD_PARALLEL_JOBS = 3;
 /**
  * iOS refuse play() sur un <audio> qui n'a jamais été lancé pendant un geste
  * du joueur, même plus tard dans la partie. Les éléments des sons longs y
- * sont donc lancés en muet puis arrêtés au premier toucher. Les autres
- * navigateurs autorisent toute la page après un premier geste.
+ * sont donc lancés au premier toucher, sur un son vide (SILENT_AUDIO_SRC),
+ * puis rendus à leur fichier : iOS garde l'autorisation quand le fichier
+ * change. Les autres navigateurs autorisent toute la page après un premier
+ * geste.
  */
 const STREAM_UNLOCK_REQUIRED = /iPad|iPhone|iPod/.test(navigator.userAgent)
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/** 10 ms de silence (WAV 8 kHz, 16 bits) : de quoi déverrouiller sans bruit. */
+const SILENT_AUDIO_SRC = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
 /** Événements qui comptent comme un geste du joueur pour les navigateurs. */
 const AUDIO_UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
@@ -145,37 +150,47 @@ function _onUserGesture() {
 }
 
 /**
- * Lance un élément audio en muet puis l'arrête, pendant un geste du joueur,
- * pour qu'iOS accepte ensuite de le jouer hors geste.
- * @param {{element: HTMLAudioElement, streamUnlocked?: boolean, streamUnlocking?: boolean, streamWanted?: boolean}} soundInfo
+ * Rend à un élément audio son vrai fichier s'il joue encore le son vide du
+ * déverrouillage.
+ * @param {{element: HTMLAudioElement, src: string, silentSrc?: boolean}} soundInfo
+ */
+function _restoreStreamSource(soundInfo) {
+    if (!soundInfo.silentSrc) return;
+    soundInfo.silentSrc = false;
+    soundInfo.element.src = soundInfo.src;
+}
+
+/**
+ * Lance un élément audio sur un son vide pendant un geste du joueur, pour
+ * qu'iOS accepte ensuite de le jouer hors geste, puis lui rend son fichier.
+ * Le vrai fichier n'est jamais lancé : sur iPhone, `muted` et le GainNode à
+ * 0 ne suffisaient pas, et les quarante sons longs (musiques, appels,
+ * cassettes) partaient ensemble au premier toucher.
+ * @param {{element: HTMLAudioElement, src: string, silentSrc?: boolean, streamUnlocked?: boolean, streamUnlocking?: boolean, streamWanted?: boolean}} soundInfo
  */
 function _unlockStreamElement(soundInfo) {
     if (soundInfo.streamUnlocked || soundInfo.streamUnlocking || soundInfo.streamWanted) return;
 
     const element = soundInfo.element;
     soundInfo.streamUnlocking = true;
+    soundInfo.silentSrc = true;
     element.muted = true;
-    // Branché sur la Web Audio, l'élément peut sonner malgré `muted` sur
-    // iPhone : les quarante sons longs partaient ensemble au premier
-    // toucher. Le GainNode à 0 les fait taire pour de bon.
-    if (soundInfo.gainNode) {
-        soundInfo.gainNode.gain.cancelScheduledValues(_audioContext.currentTime);
-        soundInfo.gainNode.gain.setValueAtTime(0, _audioContext.currentTime);
-    }
+    element.src = SILENT_AUDIO_SRC;
 
     element.play()
         .then(() => {
             soundInfo.streamUnlocked = true;
-            if (!soundInfo.streamWanted) {
-                element.pause();
-                element.currentTime = 0;
-            }
+            if (!soundInfo.streamWanted) element.pause();
         })
         .catch(() => {})
         .finally(() => {
             soundInfo.streamUnlocking = false;
-            element.muted = false;
-            _applySoundVolume(soundInfo);
+            // Le jeu l'a peut-être lancé entre-temps : _playStream a alors
+            // déjà rendu le fichier et retiré le muet.
+            if (!soundInfo.streamWanted) {
+                _restoreStreamSource(soundInfo);
+                element.muted = false;
+            }
         });
 }
 
@@ -870,6 +885,8 @@ function _stopLoopPlayer(soundInfo) {
 function _playStream(soundInfo, loop) {
     const element = soundInfo.element;
 
+    // Demandé pendant le déverrouillage : l'élément joue encore le son vide.
+    _restoreStreamSource(soundInfo);
     element.loop = loop;
     element.currentTime = 0;
     element.muted = false;

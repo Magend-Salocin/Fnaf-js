@@ -57,10 +57,13 @@ joueur n'a pas touché la page. Au premier `pointerdown`, `pointerup`,
 `touchend`, `click` ou `keydown` (écoutés en capture sur `document`), le
 moteur appelle `resume()`, et à chaque geste suivant si iOS l'a suspendu
 entre-temps. Un son en tampon lancé avant part dès la reprise. Sur iOS,
-chaque élément `<audio>` des sons longs est aussi lancé en muet (élément
-`muted` et GainNode à 0 : sur iPhone, `muted` seul laissait passer le son
-par la Web Audio, et les quarante sons longs partaient ensemble) puis arrêté
-pendant ce premier geste, sans quoi iOS refuserait de le jouer plus tard ; un
+chaque élément `<audio>` des sons longs est aussi lancé pendant ce premier
+geste, sans quoi iOS refuserait de le jouer plus tard. Il est lancé sur un son
+vide de 10 ms (`SILENT_AUDIO_SRC`), puis rendu à son fichier : iOS garde
+l'autorisation quand le fichier change. Lancer les vrais fichiers en muet ne
+suffisait pas : sur iPhone, les quarante sons longs (musiques, appels,
+cassettes) partaient ensemble. Un son long demandé pendant le déverrouillage
+reprend aussitôt son fichier (`_restoreStreamSource()`) ; un
 son long dont la lecture a été refusée est relancé au geste suivant. Sur
 iOS 17 et plus, `navigator.audioSession.type = 'playback'` empêche le bouton
 silencieux de couper le jeu.
