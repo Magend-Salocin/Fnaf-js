@@ -1,0 +1,192 @@
+/* Micro-animations : du mouvement léger pour que l'écran ne soit jamais
+   figé. Uniquement opacité et transformations, que le téléphone anime sans
+   redessiner la page. Coupées si le système demande moins d'animations. */
+
+/* ---------- Bureau : lumière vivante ----------
+   #office-ambience (index.html) couvre le bureau sous les panneaux. Le néon
+   baisse par moments, deux fois par cycle, et le coin de l'écran respire.
+   Les caméras (#camera-scene) passent au-dessus : l'effet ne vaut que dans
+   le bureau. */
+.office-ambience {
+    display: none;
+}
+
+html.game-launched .office-ambience {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    pointer-events: none;
+}
+
+.office-ambience::before,
+.office-ambience::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+/* Baisses du néon, irrégulières sur un cycle de 11 s. */
+.office-ambience::before {
+    background: #000;
+    opacity: 0;
+    animation: office-light-dip 11s steps(1) infinite;
+}
+
+@keyframes office-light-dip {
+    0%, 31% { opacity: 0; }
+    32% { opacity: 0.22; }
+    33% { opacity: 0.05; }
+    34% { opacity: 0.18; }
+    35%, 77% { opacity: 0; }
+    78% { opacity: 0.12; }
+    79%, 100% { opacity: 0; }
+}
+
+/* Coins sombres qui respirent lentement. */
+.office-ambience::after {
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+    opacity: 0.6;
+    animation: office-vignette 7s ease-in-out infinite alternate;
+}
+
+@keyframes office-vignette {
+    from { opacity: 0.45; }
+    to { opacity: 0.8; }
+}
+
+/* Archives : le poste est au repos, le néon ne baisse plus. */
+html.archives-mode .office-ambience::before {
+    animation: none;
+}
+
+/* ---------- Apparitions ----------
+   Une animation CSS repart chaque fois qu'un élément réapparaît après un
+   display: none : barre de caméras, nom de caméra, boutons de fermeture,
+   panneaux des archives et du lecteur. */
+@keyframes micro-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes micro-drop {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes micro-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+#camera-quick,
+.archives-panel button,
+.retro-shell-commands {
+    animation: micro-rise 0.24s ease-out both;
+}
+
+/* Les boutons des archives arrivent l'un après l'autre. */
+.archives-panel button:nth-child(2) { animation-delay: 0.06s; }
+.archives-panel button:nth-child(3) { animation-delay: 0.12s; }
+
+#camera-name,
+#touch-close,
+.title-btn {
+    animation: micro-drop 0.22s ease-out both;
+}
+
+/* #touch-close garde le clignotement de son cadre après son arrivée. */
+#touch-close {
+    animation: micro-drop 0.22s ease-out both, touch-close-frame 1.1s steps(1) 0.22s infinite;
+}
+
+.tape-scene:not([hidden]) .vx90,
+.journal-scene:not([hidden]) {
+    animation: micro-fade 0.25s ease-out both;
+}
+
+/* Écran de langue : la carte se pose, son liseré respire. */
+.language-card {
+    animation:
+        micro-rise 0.4s ease-out both,
+        language-glow 3.5s ease-in-out 0.4s infinite alternate;
+}
+
+@keyframes language-glow {
+    from { box-shadow: 0 0 14px rgba(255, 90, 0, 0.18); }
+    to { box-shadow: 0 0 26px rgba(255, 90, 0, 0.38); }
+}
+
+/* Accueil : les entrées du menu arrivent l'une après l'autre. */
+#start-screen:not(.display-0) .menu a {
+    animation: micro-fade 0.5s ease-out both;
+}
+
+#start-screen:not(.display-0) #start-game { animation-delay: 0.15s; }
+#start-screen:not(.display-0) #archives-link { animation-delay: 0.3s; }
+#start-screen:not(.display-0) #log-editor-link { animation-delay: 0.4s; }
+#start-screen:not(.display-0) #reset-data { animation-delay: 0.5s; }
+
+/* Le titre grésille de temps en temps, comme un écran mal réglé. */
+#start-screen:not(.display-0) #game-title {
+    animation: title-glitch 6s steps(1) 1s infinite;
+}
+
+@keyframes title-glitch {
+    0%, 93% { transform: none; opacity: 1; }
+    94% { transform: translateX(-3px); opacity: 0.7; }
+    95% { transform: translateX(2px); opacity: 1; }
+    96% { transform: none; opacity: 0.85; }
+    97%, 100% { transform: none; opacity: 1; }
+}
+
+/* ---------- Réponse au toucher ----------
+   Le bouton s'enfonce légèrement sous le doigt. */
+.camera-quick-btn,
+.archives-panel button,
+.title-btn,
+#touch-close,
+#camera-panel,
+.retro-shell-command,
+.lang-btn {
+    transition: transform 0.08s ease-out;
+}
+
+.camera-quick-btn:active,
+.archives-panel button:active:not(:disabled),
+.title-btn:active,
+#touch-close:active,
+#camera-panel:active,
+.retro-shell-command:active,
+html.touch-ui .lang-btn:active {
+    transform: scale(0.95);
+}
+
+/* Caméra choisie dans la barre : son cadre pulse doucement. */
+.camera-quick-btn.active {
+    animation: camera-quick-active 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes camera-quick-active {
+    from { box-shadow: 0 0 4px rgba(102, 200, 255, 0.25); }
+    to { box-shadow: 0 0 14px rgba(102, 200, 255, 0.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .office-ambience::before,
+    .office-ambience::after,
+    #camera-quick,
+    #camera-name,
+    #touch-close,
+    .title-btn,
+    .archives-panel button,
+    .retro-shell-commands,
+    .tape-scene .vx90,
+    .journal-scene,
+    .language-card,
+    #start-screen .menu a,
+    #game-title,
+    .camera-quick-btn.active {
+        animation: none !important;
+    }
+}
