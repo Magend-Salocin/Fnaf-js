@@ -109,6 +109,8 @@ function toggleDebugPanel() {
   const isOpen = window.getComputedStyle(panel).display !== 'none';
   panel.style.display = isOpen ? 'none' : 'block';
   btn.classList.toggle('debug-toggle-btn-open', !isOpen);
+  // Montre sur le plan la position des animatroniques (style/camera.css).
+  document.documentElement.classList.toggle('debug-open', !isOpen);
 }
 
 

@@ -161,6 +161,13 @@
         animation: camera-map-active 1s steps(1) infinite;
     }
 
+    /* Animatronic.draw() colore la caméra où se trouve chaque animatronic.
+       FNAF 1 ne montre pas leur position : la couleur n'apparaît que
+       panneau debug ouvert (toggleDebugPanel(), script/debug/debug.js). */
+    html:not(.debug-open) #cameraLayout .camera:not(.active) {
+        background-color: #555 !important;
+    }
+
     @keyframes camera-map-active {
         0%, 49% { background: #8fd14f; }
         50%, 100% { background: #4c7a24; }
