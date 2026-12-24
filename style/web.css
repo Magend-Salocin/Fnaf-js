@@ -135,8 +135,19 @@ html.touch-ui #volume-control {
 
 html.touch-ui .title-btn {
     left: 12px;
-    min-height: 66px;
+    min-width: 66px;
+    height: 66px;
+    padding: 0 20px;
     font-size: 10px;
+}
+
+html.touch-ui .title-btn-icon {
+    width: 26px;
+    height: 18px;
+}
+
+html.touch-ui .title-btn-icon i {
+    height: 3px;
 }
 
 /* Bouton de fermeture du terminal et du lecteur de cassettes : style de

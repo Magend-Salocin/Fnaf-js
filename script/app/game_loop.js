@@ -145,7 +145,8 @@ function resetTitleButton() {
     const button = document.getElementById('title-btn');
     if (!button) return;
     button.classList.remove('title-btn-confirm');
-    button.textContent = titleButtonText('titleButton', 'MENU');
+    button.setAttribute('aria-label', titleButtonText('titleButton', 'MENU'));
+    document.getElementById('title-btn-text').textContent = '';
 }
 
 /**
@@ -158,7 +159,7 @@ function returnToTitle() {
     const button = document.getElementById('title-btn');
     if (!button.classList.contains('title-btn-confirm')) {
         button.classList.add('title-btn-confirm');
-        button.textContent = titleButtonText('titleConfirm', 'CONFIRM?');
+        document.getElementById('title-btn-text').textContent = titleButtonText('titleConfirm', 'CONFIRM?');
         titleConfirmTimer = setTimeout(resetTitleButton, 3000);
         return;
     }

@@ -281,9 +281,10 @@
   top: 12px;
   left: 76px;
   z-index: 9999;
-  min-height: 44px;
+  min-width: 44px;
+  height: 44px;
   margin: 0;
-  padding: 0 12px;
+  padding: 0 11px;
   border: 1px solid #2a2a2a;
   border-radius: 2px;
   background: rgba(8, 8, 8, 0.92);
@@ -296,7 +297,28 @@
 }
 
 html.game-launched .title-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Trois traits : le menu. Le texte n'apparaît qu'à la confirmation. */
+.title-btn-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 20px;
+  height: 14px;
+}
+
+.title-btn-icon i {
   display: block;
+  height: 2px;
+  background: currentColor;
+}
+
+.title-btn-text:empty {
+  display: none;
 }
 
 .title-btn-confirm {
