@@ -73,7 +73,8 @@ Les indications `[...]` sont reconnues par mot-clé dans `config.json`, section 
 
 - Dossier : `images/rooms/<caméra>_<salle>/`, par exemple `1b_dining_area/`.
 - Nom : `<caméra>_b<0|1>_c<0|1>_f<0|1>.jpg`, présence de Bonnie, Chica et Freddy. Exemple : `1b_b0_c1_f0.jpg` = Chica seule en Dining Area.
-- Chaque image est déclarée dans `script/config/assets.json`, sous la clé de la caméra. Une image absente du fichier n'est jamais affichée, même si elle est sur le disque.
+- Chaque image est déclarée comme état du calque `fond` de sa caméra dans `script/config/camera_scenes.json`, avec sa condition (`"when": { "b": 0, "c": 1, "f": 0 }`), avant l'état par défaut. Une image absente du fichier n'est jamais affichée, même si elle est sur le disque. Animations, superpositions et zones touchables : [Scenes_Cameras.md](../03%20-%20Technique/Scenes_Cameras.md).
+- Bruit vidéo : presets dans `script/config/video_noise.json`, fichiers régénérés par `npm run bruit` (aperçu dans `tools/bruit/apercu.html`).
 - Après tout ajout, déplacement ou renommage d'image, lancer le vérificateur :
   ```bash
   node tools/check_assets.js
@@ -106,8 +107,8 @@ Détail et prompts : [Prompts_Images_Cachees.md](Prompts_Images_Cachees.md).
 ### Affiches de l'East Hall Corner (CAM 4B)
 
 - Une affiche par nuit et par langue : `images/rooms/4b_east_hall_corner/hidden/{fr,en}/4b_b0_c0_f0_d<nuit>.<png|jpg>`.
-- Déclarée dans `assets.json` sous la clé `4b_b0_c0_f0_d<nuit>_<langue>`. Une affiche non déclarée retombe sur l'image par défaut (bug corrigé pour la nuit 5 en français le 17/11/2026).
-- Affichée par `camera.js` quand la pièce est vide.
+- Déclarée dans `camera_scenes.json`, scène `4b`, comme état `"when": { "b": 0, "c": 0, "f": 0, "night": <nuit>, "lang": "<langue>" }` (la nuit 5 en `{ "min": 5 }`, pour les nuits suivantes). Une affiche non déclarée retombe sur l'image par défaut.
+- Affichée quand la pièce est vide.
 
 ### Journaux
 

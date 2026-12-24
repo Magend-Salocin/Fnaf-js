@@ -8,6 +8,18 @@ Plan pour passer de l'état archivé fin 2026 à une version jouable et fluide s
 - Travail sur `develop`. Publier = avancer `main` sur `develop` (fast-forward) et pousser `main` (cf. [Version_Web.md](Version_Web.md)).
 - Appareil de référence : iPhone en paysage, Safari ou application installée. La version PC (Electron) doit continuer à marcher à chaque phase.
 
+## Suivi
+
+| Phase | État |
+|-------|------|
+| 0 | Fait : compteur `?fps=1` ; mesures ci-dessous |
+| 1 | Fait : `npm run bruit`, 5 presets de 60 à 260 Ko |
+| 2 | Fait : `camera_scenes.json`, `scene_engine.js`, ancien dessin caméra retiré |
+| 3 | Fait : `sounds.js` sur Web Audio (sons longs en streaming), à valider sur iPhone |
+| 4 | À faire |
+| 5 | À faire |
+| 6 | À faire |
+
 ## Problèmes constatés
 
 | Problème | Cause dans le code |
@@ -61,10 +73,10 @@ Principe :
 
 - Un fichier `script/config/video_noise.json` décrit des presets de bruit. Chaque preset reprend les effets de `drawParasites()` : grain (densité, taille, plage d'opacité), bande de balayage (hauteur, vitesse, opacité), bandes horizontales aléatoires, lignes de balayage fixes, lignes verticales, décalage de synchronisation, flash. S'y ajoutent les paramètres de sortie : dimensions, nombre d'images, cadence, format.
 - Un outil `tools/bruit/generer_bruit.js` (Node, `sharp` déjà installé) lit ces presets et produit pour chacun une animation en boucle dans `images/_cam/noise/<preset>.webp` (WebP animé, transparent, bien plus léger qu'un GIF), et un `.gif` de secours. Commande : `npm run bruit` (tous les presets) ou `npm run bruit -- <preset>`. Le tirage aléatoire utilise une graine fixe par preset : relancer l'outil donne le même fichier.
-- L'outil produit aussi une planche d'aperçu (`images/_cam/noise/_apercu.html`) qui montre chaque preset par-dessus une image de caméra, pour régler à l'œil.
+- L'outil produit aussi une planche d'aperçu (`tools/bruit/apercu.html`, à ouvrir depuis le disque) qui montre chaque preset par-dessus une image de caméra, pour régler à l'œil.
 - Presets de départ : `cam_leger`, `cam_moyen`, `cam_fort` (calqués sur les valeurs actuelles de `rooms_config.json`, champ `video`), `recharge` (opaque, remplace `drawStaticEffect()`), `coupure` (rafale courte jouée au changement de caméra).
 - Dans `rooms_config.json`, le champ `video` de chaque salle devient une référence : `"video": { "noise": "cam_moyen", "opacity": 0.6 }`. Le tremblement (`jitter`) et le scintillement (`flicker`) restent mais passent en animation CSS sur le conteneur de la scène : coût quasi nul.
-- Le décalage de synchronisation (recopie de bandes de l'image) ne peut pas être cuit dans un fichier, puisqu'il dépend de l'image dessous. Il est remplacé par une transition CSS rare (bande décalée en `clip-path` + `transform`), ou abandonné si le rendu n'y gagne rien.
+- Le décalage de synchronisation (recopie de bandes de l'image) ne peut pas être cuit dans un fichier, puisqu'il dépend de l'image dessous. Décision : abandonné. Les transitions de bruit (`coupure`) jouent ce rôle de défaut visible.
 
 À retirer une fois la phase 2 branchée : `drawParasites()`, `generateNoiseTexture()` et son cache `NOISE_TEXTURE_CACHE`, `drawStaticEffect()`.
 
@@ -90,7 +102,7 @@ Aujourd'hui, une vue caméra est assemblée dans `drawWithCamera()` : image choi
 
 Rendu proposé : chaque scène est une pile d'éléments DOM (`<img>`, `<div>`) dans un conteneur, et le panoramique est un `transform: translateX()` sur ce conteneur. Le navigateur compose les calques sur le GPU : rien n'est redessiné en JS quand seule la position change, et les GIF et WebP animés sont joués nativement. Le canvas reste pour le bureau en attendant la phase 4.
 
-Format d'une scène, dans `script/config/scenes/<camera>.json` :
+Format d'une scène, dans `script/config/camera_scenes.json` (un seul fichier pour les 11 caméras ; référence à jour : [Scenes_Cameras.md](Scenes_Cameras.md)) :
 
 ```json
 {
@@ -138,7 +150,7 @@ Transitions : à l'entrée sur la caméra et à chaque changement d'état d'un c
 Étapes :
 
 1. Moteur `script/core/scene_engine.js` : construit le DOM d'une scène, évalue les `when` seulement quand l'état du jeu change (déplacement d'animatronic, phase de Foxy, nuit, langue), applique le panoramique par `transform`, gère les transitions.
-2. Convertisseur `tools/scenes/migrer_scenes.js` : produit les JSON de scène à partir de `assets.json` (`camerasImages`), `rooms_config.json` et des deux cas de `ROOM_IMAGE_KEY_RESOLVERS`. On relit le résultat une fois, puis les JSON de scène deviennent la source.
+2. Migration ponctuelle (script jetable, non gardé) : `camera_scenes.json` est produit à partir de `assets.json` (`camerasImages`) et des deux cas de `ROOM_IMAGE_KEY_RESOLVERS`. Il est désormais la seule source ; `camerasImages` et le champ `video` de `rooms_config.json` sont supprimés.
 3. Événements aléatoires : `random_events_engine.js` ne dessine plus sur le canvas. Il publie l'événement actif et le moteur de scène l'insère dans le calque `events` (image pleine, calques d'atlas ou animation).
 4. Validation : `config_validator.js` vérifie les scènes (fichiers présents, conditions connues, ids uniques, zones dans la scène).
 5. Retirer `drawWithCamera()`, `ROOM_IMAGE_KEY_RESOLVERS`, `drawParasites()`, `drawStaticEffect()` et la partie caméra de `camerasImages`.
@@ -241,19 +253,17 @@ Phase 5 du plan .github/Projet/03 - Technique/Plan_Mobile.md. Voici mes retours 
 
 ## Décisions à prendre
 
-- Rendu DOM pour les scènes caméra (recommandé, phase 2) ou canvas conservé avec des calques pré-rendus. Le DOM est plus simple à composer et nettement moins coûteux sur mobile ; le canvas garde un seul système de coordonnées avec le bureau.
-- Abandon ou non du décalage de synchronisation (phase 1).
+- Prise : rendu DOM pour les scènes caméra (phase 2).
+- Prise : décalage de synchronisation abandonné (phase 1).
 - Passage du bureau sur le moteur de scènes (fin de phase 4).
 - Liste précise des problèmes de contrôles (phase 5).
 
 ## Mesures
 
-À remplir en phase 0, puis après les phases 1, 2 et 4.
+Temps JS d'un tick de dessin (`onCamera()`), moyenne sur 120 à 300 appels, Chrome sur PC, canvas de 1920 x 911. Ce temps ne compte pas la rastérisation du canvas, qui est le gros du coût sur iPhone pour les milliers de petits rectangles du bruit : le gain réel sur téléphone est plus grand que ce que montre le tableau. Les images par seconde ne sont pas mesurables dans le navigateur piloté (affichage bridé) : à relever sur l'iPhone avec `?fps=1`.
 
-| Situation | PC (CPU x4) | iPhone |
-|-----------|-------------|--------|
-| Bureau immobile | | |
-| Bureau, regard en mouvement | | |
-| Caméra 1A | | |
-| Caméra en recharge | | |
-| Changement de caméra | | |
+| Situation | Avant (archive v2026) | Après phase 2 | iPhone |
+|-----------|----------------------|---------------|--------|
+| Bureau immobile | 0,10 ms | inchangé | |
+| Caméra 1A | 0,80 ms | 0,06 ms | |
+| Caméra en recharge | 2,75 ms | 0,06 ms | |

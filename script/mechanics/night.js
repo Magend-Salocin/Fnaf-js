@@ -244,6 +244,7 @@ function startNight(nightNumber) {
   currentNight = new Night(nightNumber);
 
   currentNight.resetAnimatronics();
+  SceneEngine.resetFlags(); // drapeaux posés par les scènes de caméra
 
   gameWin = false;
   gameEnd = false;

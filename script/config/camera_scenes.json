@@ -1,0 +1,612 @@
+{
+  "comment": "Scènes des caméras, lues par script/core/scene_engine.js. Format et exemples : .github/Projet/03 - Technique/Scenes_Cameras.md. Dimensions et panoramique viennent de rooms_config.json (width, height, maxCameraOffset).",
+  "scenes": {
+    "3": {
+      "noise": {
+        "preset": "cam_moyen",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 1,
+                "c": 0,
+                "f": 0
+              },
+              "src": "images/rooms/3_supply_closet/3_b1_c0_f0.jpg"
+            },
+            {
+              "src": "images/rooms/3_supply_closet/3_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "5": {
+      "noise": {
+        "preset": "cam_fort",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 1,
+                "c": 0,
+                "f": 0
+              },
+              "src": "images/rooms/5_backstage/5_b1_c0_f0.jpg"
+            },
+            {
+              "src": "images/rooms/5_backstage/5_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "6": {
+      "noise": null,
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "src": "images/rooms/6_kitchen/6_b0_c0_f0.png"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "7": {
+      "noise": {
+        "preset": "cam_moyen",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 1
+              },
+              "src": "images/rooms/7_restroom/7_b0_c0_f1.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 1,
+                "f": 0
+              },
+              "src": "images/rooms/7_restroom/7_b0_c1_f0.jpg"
+            },
+            {
+              "src": "images/rooms/7_restroom/7_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "1a": {
+      "noise": {
+        "preset": "cam_leger",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 1
+              },
+              "src": "images/rooms/1a_show_stage/1a_b0_c0_f1.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 1,
+                "f": 1
+              },
+              "src": "images/rooms/1a_show_stage/1a_b0_c1_f1.jpg"
+            },
+            {
+              "when": {
+                "b": 1,
+                "c": 0,
+                "f": 1
+              },
+              "src": "images/rooms/1a_show_stage/1a_b1_c0_f1.jpg"
+            },
+            {
+              "when": {
+                "b": 1,
+                "c": 1,
+                "f": 1
+              },
+              "src": "images/rooms/1a_show_stage/1a_b1_c1_f1.jpg"
+            },
+            {
+              "src": "images/rooms/1a_show_stage/1a_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "1b": {
+      "noise": {
+        "preset": "cam_moyen",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 1
+              },
+              "src": "images/rooms/1b_dining_area/1b_b0_c0_f1.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 1,
+                "f": 0
+              },
+              "src": "images/rooms/1b_dining_area/1b_b0_c1_f0.jpg"
+            },
+            {
+              "when": {
+                "b": 1,
+                "c": 0,
+                "f": 0
+              },
+              "src": "images/rooms/1b_dining_area/1b_b1_c0_f0.jpg"
+            },
+            {
+              "src": "images/rooms/1b_dining_area/1b_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "1c": {
+      "noise": {
+        "preset": "cam_fort",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "foxyPhase": "TETE_SORTIE"
+              },
+              "src": "images/rooms/1c_pirate_cove/1c_b0_c0_f0_01.jpg"
+            },
+            {
+              "when": {
+                "foxyPhase": "PRET_A_SORTIR"
+              },
+              "src": "images/rooms/1c_pirate_cove/1c_b0_c0_f0_02.jpg"
+            },
+            {
+              "when": {
+                "foxyPhase": "COURSE"
+              },
+              "src": "images/rooms/1c_pirate_cove/1c_b0_c0_f0_03.jpg"
+            },
+            {
+              "src": "images/rooms/1c_pirate_cove/1c_b0_c0_f0_00.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "2a": {
+      "noise": {
+        "preset": "cam_leger",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 1,
+                "c": 0,
+                "f": 0
+              },
+              "src": "images/rooms/2a_west_hall/2a_b1_c0_f0.jpg"
+            },
+            {
+              "src": "images/rooms/2a_west_hall/2a_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "2b": {
+      "noise": {
+        "preset": "cam_moyen",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 1,
+                "c": 0,
+                "f": 0
+              },
+              "src": "images/rooms/2b_west_hall_corner/2b_b1_c0_f0.jpg"
+            },
+            {
+              "src": "images/rooms/2b_west_hall_corner/2b_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "4a": {
+      "noise": {
+        "preset": "cam_leger",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 1
+              },
+              "src": "images/rooms/4a_east_hall/4a_b0_c0_f1.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 1,
+                "f": 0
+              },
+              "src": "images/rooms/4a_east_hall/4a_b0_c1_f0.jpg"
+            },
+            {
+              "src": "images/rooms/4a_east_hall/4a_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    },
+    "4b": {
+      "noise": {
+        "preset": "cam_moyen",
+        "opacity": 1
+      },
+      "layers": [
+        {
+          "id": "fond",
+          "type": "image",
+          "states": [
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": 1,
+                "lang": "fr"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/fr/4b_b0_c0_f0_d1.png"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": 2,
+                "lang": "fr"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/fr/4b_b0_c0_f0_d2.png"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": 3,
+                "lang": "fr"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/fr/4b_b0_c0_f0_d3.png"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": 4,
+                "lang": "fr"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/fr/4b_b0_c0_f0_d4.png"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": {
+                  "min": 5
+                },
+                "lang": "fr"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/fr/4b_b0_c0_f0_d5.png"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": 1,
+                "lang": "en"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/en/4b_b0_c0_f0_d1.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": 2,
+                "lang": "en"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/en/4b_b0_c0_f0_d2.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": 3,
+                "lang": "en"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/en/4b_b0_c0_f0_d3.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": 4,
+                "lang": "en"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/en/4b_b0_c0_f0_d4.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 0,
+                "night": {
+                  "min": 5
+                },
+                "lang": "en"
+              },
+              "src": "images/rooms/4b_east_hall_corner/hidden/en/4b_b0_c0_f0_d5.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 0,
+                "f": 1
+              },
+              "src": "images/rooms/4b_east_hall_corner/4b_b0_c0_f1.jpg"
+            },
+            {
+              "when": {
+                "b": 0,
+                "c": 1,
+                "f": 0
+              },
+              "src": "images/rooms/4b_east_hall_corner/4b_b0_c1_f0.jpg"
+            },
+            {
+              "src": "images/rooms/4b_east_hall_corner/4b_b0_c0_f0.jpg"
+            }
+          ]
+        },
+        {
+          "id": "evenements",
+          "type": "events"
+        }
+      ],
+      "actions": [],
+      "transitions": {
+        "enter": {
+          "noise": "coupure",
+          "duration": 200
+        },
+        "stateChange": {
+          "noise": "coupure",
+          "duration": 350
+        }
+      }
+    }
+  }
+}

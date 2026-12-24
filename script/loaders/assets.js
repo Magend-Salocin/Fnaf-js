@@ -1,7 +1,7 @@
 //asset.js
-// Charge les chemins d'images (cameras_images, the_office) depuis
-// assets.json. Pour ajouter/modifier un chemin, edite le JSON — pas
-// ce fichier.
+// Charge les chemins des images du bureau (the_office) depuis assets.json.
+// Pour ajouter/modifier un chemin, edite le JSON, pas ce fichier. Les
+// images des cameras sont declarees par les scenes (camera_scenes.json).
 //
 // Rappel salles -> cameras :
 // Backstage		Cam 5
@@ -22,45 +22,31 @@ function loadAssetsConfigSync() {
     // En file://, un chargement reussi renvoie status 0 (pas de vrai code HTTP).
     if (xhr.status !== 0 && xhr.status !== 200) {
       console.error(`[Assets] assets.json : statut HTTP ${xhr.status}`);
-      return { camerasImages: {}, theOffice: {} };
+      return { theOffice: {} };
     }
     return JSON.parse(xhr.responseText);
   } catch (err) {
     console.error("[Assets] Impossible de charger assets.json", err);
-    return { camerasImages: {}, theOffice: {} };
+    return { theOffice: {} };
   }
 }
 
 const _assetsConfigData = loadAssetsConfigSync();
-const cameras_images = _assetsConfigData.camerasImages;
 const the_office = _assetsConfigData.theOffice;
 
-const loadedCameraImages = {};
 const loadedTheOfficeImages = {}; // Objet pour stocker les images de the_office
 
-// Fonction pour détecter les GIFs
-function _isGif(path) {
-  return path.toLowerCase().endsWith('.gif');
-}
+// Images des scenes de camera, gardees en memoire pour que le cache du
+// navigateur les ait deja quand une camera s'ouvre.
+const preloadedCameraSceneImages = [];
 
-// Fonction pour précharger les images et GIFs
+// Fonction pour précharger les images
 async function preloadImages() {
-  // Charger les images des caméras
-  for (const roomId in cameras_images) {
-    loadedCameraImages[roomId] = {};
-    for (const imageKey in cameras_images[roomId]) {
-      const imagePath = cameras_images[roomId][imageKey];
-      const img = new Image();
-      img.src = imagePath;
-      loadedCameraImages[roomId][imageKey] = img;
-
-      // Si c'est un GIF, le charger dynamiquement
-      if (_isGif(imagePath)) {
-        const gifId = `${roomId}_${imageKey}`;
-        await loadGif(gifId, imagePath, 0, 0, img.width, img.height, false);
-      }
-    }
-  }
+  getCameraSceneSources().forEach(src => {
+    const img = new Image();
+    img.src = src;
+    preloadedCameraSceneImages.push(img);
+  });
 
   // Charger les images de the_office
   for (const key in the_office) {

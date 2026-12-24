@@ -102,31 +102,3 @@ function buildCamerasFromConfig(config) {
     image: room.image
   }));
 }
-
-function buildParasitesConfigFromRooms(config) {
-  const source = config || ROOMS;
-  const parasites = {};
-
-  getOrderedRoomEntries(source).forEach(([roomKey, room]) => {
-    parasites[roomKey] = room.video || {};
-  });
-
-  // Compat legacy code qui pouvait viser "office".
-  if (!parasites.office && parasites.safe) {
-    parasites.office = parasites.safe;
-  }
-
-  return parasites;
-}
-
-function getRoomVideoConfig(roomKey) {
-  if (ROOMS[roomKey]?.video) {
-    return ROOMS[roomKey].video;
-  }
-
-  if (roomKey === 'office' && ROOMS.safe?.video) {
-    return ROOMS.safe.video;
-  }
-
-  return ROOMS['1a']?.video;
-}

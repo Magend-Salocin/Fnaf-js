@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Aperçu du bruit vidéo</title>
+<style>
+body { margin: 0; padding: 16px; background: #111; color: #ddd; font: 14px monospace; display: flex; flex-wrap: wrap; gap: 16px; }
+figure { margin: 0; }
+.frame { position: relative; width: 600px; height: 360px; overflow: hidden; background: #000; }
+.frame > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bg { object-fit: cover; object-position: left; }
+.noise { image-rendering: pixelated; }
+.track { animation: track linear infinite; }
+.band { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-100%); }
+@keyframes track { from { transform: translateY(0); } to { transform: translateY(110%); } }
+</style></head><body>
+<!-- Généré par npm run bruit : ne pas éditer. -->
+<figure><div class="frame"><img class="bg" src="../../images/rooms/1a_show_stage/1a_b1_c1_f1.jpg" alt=""><img class="noise" src="../../images/_cam/noise/cam_leger.webp" alt=""><div class="lines" style="background-image:repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0 1px, transparent 1px 6px)"></div><div class="track" style="animation-duration:9s"><div class="band" style="height:56px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,0.1),rgba(255,255,255,0))"></div></div></div><figcaption>cam_leger</figcaption></figure>
+<figure><div class="frame"><img class="bg" src="../../images/rooms/1a_show_stage/1a_b1_c1_f1.jpg" alt=""><img class="noise" src="../../images/_cam/noise/cam_moyen.webp" alt=""><div class="lines" style="background-image:repeating-linear-gradient(to bottom, rgba(255,255,255,0.03) 0 1px, transparent 1px 5px)"></div><div class="track" style="animation-duration:8s"><div class="band" style="height:64px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,0.12),rgba(255,255,255,0))"></div></div></div><figcaption>cam_moyen</figcaption></figure>
+<figure><div class="frame"><img class="bg" src="../../images/rooms/1a_show_stage/1a_b1_c1_f1.jpg" alt=""><img class="noise" src="../../images/_cam/noise/cam_fort.webp" alt=""><div class="lines" style="background-image:repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0 1px, transparent 1px 3px)"></div><div class="track" style="animation-duration:6s"><div class="band" style="height:80px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,0.14),rgba(255,255,255,0))"></div></div></div><figcaption>cam_fort</figcaption></figure>
+<figure><div class="frame"><img class="bg" src="../../images/rooms/1a_show_stage/1a_b1_c1_f1.jpg" alt=""><img class="noise" src="../../images/_cam/noise/recharge.webp" alt=""><div class="lines" style="background-image:repeating-linear-gradient(to bottom, rgba(255,255,255,0.05) 0 1px, transparent 1px 4px)"></div></div><figcaption>recharge</figcaption></figure>
+<figure><div class="frame"><img class="bg" src="../../images/rooms/1a_show_stage/1a_b1_c1_f1.jpg" alt=""><img class="noise" src="../../images/_cam/noise/coupure.webp" alt=""><div class="lines" style="background-image:repeating-linear-gradient(to bottom, rgba(255,255,255,0.08) 0 1px, transparent 1px 3px)"></div></div><figcaption>coupure</figcaption></figure>
+</body></html>

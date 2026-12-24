@@ -1,15 +1,5 @@
 
 
-/* ------------------------------------------------------------------ */
-/*  Animated GIF layer — drawn directly on the canvas (no DOM hacks)   */
-/* ------------------------------------------------------------------ */
-
-/**
- * Registry of active GIF players: { id → { player: GifPlayer, x, y, w, h, visible } }
- * Use the helpers below to load / show / hide / remove them.
- */
-const gifRegistry = {};
-
 const CAMERA_DEBUG_CONSTANTS = Object.freeze({
   RECHARGE_SECONDS: 5,
   AUTO_PAN_STEP: 1,
@@ -247,10 +237,9 @@ function activateCamera(cameraId) {
  * @param {number} turn - Numéro du tour actuel
  */
 function onCamera() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
   	// Affichage selon la vue active
 	if (activeView === 'office') {
+	  ctx.clearRect(0, 0, canvas.width, canvas.height);
 	  drawOfficeView(ctx);
 
 	}else{
@@ -309,12 +298,9 @@ function onCamera() {
       }
       updateCameraNameDisplay(camera, !isUsingCamera);
 
-       // Affiche la caméra ou l'effet de statique selon l'état
-      if (isUsingCamera) {
-        drawWithCamera(ctx, camera); 
-      } else {
-        drawStaticEffect(ctx, camera); 
-      }
+      // La vue caméra est une scène DOM posée sur le canvas
+      // (script/core/scene_engine.js) : rien n'est dessiné ici.
+      SceneEngine.render(activeCamera, room.cameraOffset, !isUsingCamera, camera.remainingTime);
 
     }
   }
@@ -363,159 +349,6 @@ function cameraDown() {
 }
 
 /**
- * Dessine une salle sur le canvas
- * @param {CanvasRenderingContext2D} ctx - Contexte de dessin
- * @param {Object} room - Objet représentant la salle
- * @param {number} cameraOffset - Décalage de la caméra pour le panoramique
- */
-function drawRoom(ctx, room, cameraOffset = 0) {
-    // Récupère l'image active pour la caméra actuelle
-    const camera = cameras.find(c => c.id === activeCamera);
-    if (!camera) return;
-
-    // Clé de l'image par défaut (ex. "b0_c0_f0")
-    const defaultImageKey = activeCamera+"_b0_c0_f0";
-
-    const camPicture = loadedCameraImages[activeCamera]?.[defaultImageKey];
-
-    // Vérifie que l'image est chargée
-    if (!camPicture || !camPicture.complete) {
-        console.warn(`Image non chargée pour la caméra ${activeCamera} _ ${defaultImageKey}`);
-        return;
-    }
-
-    // Utilise room.cameraOffset pour le panoramique
-    const sourceX = Math.max(0, Math.min(room.cameraOffset, camPicture.width - room.width));
-    const sourceWidth = room.width;
-
-    ctx.drawImage(
-        camPicture,
-        sourceX, 0, sourceWidth, camPicture.height,
-        room.x, room.y, room.width, room.height
-    );
-}
-
-/**
- * Résolveurs de clé d'image spécifiques à certaines caméras, pour les
- * cas où la simple combinaison `{roomKey}_b{b}_c{c}_f{f}` ne suffit pas
- * (état scripté d'un animatronic, décor qui change avec la nuit...).
- * Chaque résolveur reçoit l'état de la pièce (`rooms[roomKey]`) et
- * retourne soit une clé d'image de substitution, soit `null` pour
- * garder la clé par défaut. Pour ajouter un cas particulier sur une
- * nouvelle caméra : une entrée ici, pas une branche de plus dans
- * drawWithCamera().
- */
-const ROOM_IMAGE_KEY_RESOLVERS = {
-  // Pirate Cove : l'image suit la phase de Foxy plutôt que la simple
-  // présence b/c/f.
-  '1c': () => {
-    if (typeof foxy === 'undefined' || !foxy.foxyInstance) return null;
-
-    switch (foxy.foxyInstance.getStatus().phase) {
-      case FoxyPhase.INACTIF:       return '1c_b0_c0_f0_00';
-      case FoxyPhase.TETE_SORTIE:   return '1c_b0_c0_f0_01';
-      case FoxyPhase.PRET_A_SORTIR: return '1c_b0_c0_f0_02';
-      case FoxyPhase.COURSE:        return '1c_b0_c0_f0_03';
-      case FoxyPhase.RETRAIT:       return '1c_b0_c0_f0_00';
-      default:                      return null;
-    }
-  },
-
-  // East Hall Corner : l'affiche au mur change chaque nuit et dépend de
-  // la langue choisie (cf. images/rooms/4b_east_hall_corner/hidden/
-  // {fr,en}/4b_b0_c0_f0_dN.*), uniquement quand la pièce est vide.
-  // Si la variante nuit/langue n'existe pas encore, drawWithCamera()
-  // retombe normalement sur l'image par défaut.
-  '4b': (roomData) => {
-    if (roomData.b !== 0 || roomData.c !== 0 || roomData.f !== 0) return null;
-
-    const posterNight = Math.min((typeof _night !== 'undefined' ? _night : 1), 5);
-    const posterLang = window.selectedLanguage || window.FNAF_DEFAULT_LANGUAGE || 'fr';
-    return `4b_b0_c0_f0_d${posterNight}_${posterLang}`;
-  }
-};
-
-/**
- * Dessine la vue de la caméra avec effets visuels
- * @param {CanvasRenderingContext2D} ctx - Contexte de dessin
- * @param {Object} camera - Objet représentant la caméra
- */
-function drawWithCamera(ctx, camera) {
-    const roomKey = camera.id;
-
-    const roomData = rooms[roomKey];
-    if (!roomData) return;
-    const animatronicsInRoom = getAnimatronicsInRoom(roomKey);
-    const eventAnimatronic = (typeof RandomEvents !== 'undefined' && typeof RandomEvents.getAnimatronicForCamera === 'function')
-      ? RandomEvents.getAnimatronicForCamera(roomKey)
-      : null;
-    const detectedAnimatronicLabel = eventAnimatronic || (animatronicsInRoom.length ? animatronicsInRoom.join(', ') : 'Aucun');
-
-    ctx.fillStyle = 'black';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const room = roomsArray.find(r => r.cameraId === roomKey);
-    if (!room) return;
-
-    // Calcule l'échelle pour adapter la salle à la taille du canvas
-    const scaleX = canvas.width / room.width;
-    const scaleY = canvas.height / room.height;
-    const scale = Math.min(scaleX, scaleY);
-
-    const offsetX = (canvas.width - room.width * scale) / 2;
-    const offsetY = (canvas.height - room.height * scale) / 2;
-
-    ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
-
-    // Clé d'image par défaut, dérivée de l'état de la pièce (présence des
-    // animatronics). Certaines caméras ont besoin d'un état supplémentaire
-    // (phase de Foxy, décor qui change par nuit) : voir
-    // ROOM_IMAGE_KEY_RESOLVERS, pour ne pas avoir à ajouter une branche
-    // ici à chaque nouveau cas particulier.
-    let imageKey = `${roomKey}_b${roomData.b}_c${roomData.c}_f${roomData.f}`;
-    const customImageKey = ROOM_IMAGE_KEY_RESOLVERS[roomKey]?.(roomData);
-    if (customImageKey) imageKey = customImageKey;
-
-    const cameraImages = loadedCameraImages[roomKey] || {};
-    const fallbackImageKey = `${roomKey}_b0_c0_f0`;
-    const resolvedImageKey = cameraImages[imageKey] ? imageKey : fallbackImageKey;
-    const camPicture = cameraImages[resolvedImageKey];
-
-    if (camPicture && camPicture.complete) {
-
-        const sourceX = Math.max(0, Math.min(room.cameraOffset, camPicture.width - room.width));
-   
-        ctx.drawImage(
-            camPicture,
-            sourceX, 0, room.width, camPicture.height,
-            0, 0, room.width, room.height
-        );
-
-
-      // Dessine les overlays d'événements aléatoires
-      RandomEvents.drawActiveOverlay(ctx, camera, room, camPicture);
-
-      // Dessine les parasites selon la configuration de la caméra
-      const parasiteConfig = getParasiteConfigByRoom(roomKey);
-      const viewWidth = room.width;
-      const viewHeight = room.height;
-      drawParasites(ctx, parasiteConfig, viewWidth, viewHeight, scale);
-    }
-
-    // Un seul restore ici, pour le save() plus haut — qu'il y ait eu une
-    // image à dessiner ou non (auparavant un restore() supplémentaire
-    // s'exécutait dans le bloc ci-dessus, dépilant un état qui ne lui
-    // appartenait pas).
-    ctx.restore();
-
-
-    // Render any registered animated GIFs on top of the camera view
-    drawGifs(ctx);
-}
-
-/**
  * Joue un son aléatoire en fonction de la présence ou non d'un animatronic dans la pièce.
  * @param {string} cameraId - L'identifiant de la caméra associée à la pièce.
  */
@@ -559,31 +392,6 @@ function CameraPlaysound(cameraId) {
   }
 
 /**
- * Effet de statique pour les caméras en recharge
- * @param {CanvasRenderingContext2D} ctx - Contexte de dessin
- * @param {Object} camera - Objet représentant la caméra
- */
-function drawStaticEffect(ctx, camera) {
-  ctx.fillStyle = 'black';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  for (let i = 0; i < 1200; i++) {
-    const x = Math.random() * canvas.width;
-    const y = Math.random() * canvas.height;
-    ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.6})`;
-    ctx.fillRect(x, y, 2, 2);
-  }
-  // Centre le message : le coin haut gauche est occupé par les commandes de
-  // volume et de debug, et le nom de la caméra est déjà dans le panneau HUD.
-  ctx.fillStyle = 'white';
-  ctx.font = "20px 'Press Start 2P', monospace";
-  ctx.textAlign = 'center';
-  ctx.fillText(`RECHARGE... (${Math.ceil(camera.remainingTime)}s)`, canvas.width / 2, canvas.height / 2);
-  ctx.textAlign = 'left';
-}
-
-
-
-/**
  * Efface la vue du bureau : plus aucune image de bureau n'est affichée, le
  * canvas est repeint en noir. Appelé en fin de nuit (cf. transitionEndNight()
  * dans script/app/render.js) pour que le bureau ne réapparaisse pas derrière
@@ -620,6 +428,10 @@ function drawOfficeViewByPicture(officeImageKey){
  * @param {string} officeImageKey - Clé de l'image du bureau à afficher (optionnel)
  */
 function drawOfficeView(ctx,officeImageKey=null) {
+
+  // Le bureau se dessine sur le canvas : la scène de caméra, posée dessus,
+  // doit disparaître (retour au bureau, jumpscare, fin de nuit).
+  SceneEngine.hide();
 
   updateOfficeLookAnimation();
   // La geometrie des objets cliquables n'est valable que pour l'image

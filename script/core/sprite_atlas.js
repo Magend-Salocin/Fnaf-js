@@ -112,8 +112,8 @@ const SpriteAtlas = (() => {
   }
 
   /**
-   * Dessine des calques par-dessus l'image de base, dans le repère déjà
-   * mis à l'échelle par drawWithCamera().
+   * Dessine des calques par-dessus l'image de base, dans le repère de
+   * l'image de base (cf. renderLayersCanvas()).
    * @param {Object} view { sourceX, scaleY, grade, cacheKey }
    */
   function drawLayers(ctx, layers, view) {
@@ -129,5 +129,30 @@ const SpriteAtlas = (() => {
     });
   }
 
-  return { loadAtlas, getSprite, isReady, drawLayers };
+  /**
+   * Dessine des calques une fois pour toutes dans un canvas à la taille de
+   * l'image de base, posé ensuite dans une scène de caméra
+   * (script/core/scene_engine.js) : le panoramique le déplace avec
+   * l'image, sans redessiner.
+   * @param {Object[]} layers - Calques de sprites
+   * @param {HTMLImageElement} baseImage - Image de base de la caméra, chargée
+   * @param {Object} room - Salle (height, propGrade)
+   * @param {string} cacheKey - Clé du cache des sprites étalonnés
+   * @returns {HTMLCanvasElement}
+   */
+  function renderLayersCanvas(layers, baseImage, room, cacheKey) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'scene-image';
+    canvas.width = baseImage.naturalWidth;
+    canvas.height = room.height;
+    drawLayers(canvas.getContext('2d'), layers, {
+      sourceX: 0,
+      scaleY: room.height / baseImage.naturalHeight,
+      grade: room.propGrade,
+      cacheKey
+    });
+    return canvas;
+  }
+
+  return { loadAtlas, getSprite, isReady, drawLayers, renderLayersCanvas };
 })();

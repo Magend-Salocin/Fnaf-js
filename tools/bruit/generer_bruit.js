@@ -11,7 +11,9 @@
  *   npm run bruit             tous les presets
  *   npm run bruit -- recharge un seul preset
  *
- * L'aperçu tools/bruit/apercu.html montre chaque preset sur une caméra.
+ * Écrit aussi tools/bruit/apercu.html (à ouvrir directement depuis le
+ * disque), qui montre chaque preset sur une image de caméra, avec les
+ * scanlines et la bande de balayage jouées en CSS comme dans le jeu.
  */
 
 const fs = require('fs');
@@ -168,6 +170,41 @@ async function generatePreset(name, preset, output) {
   console.log(`${name.padEnd(10)} ${preset.frames} images, ${sizeKb} Ko -> ${path.relative(ROOT, target)}`);
 }
 
+const PREVIEW_BACKGROUND = 'images/rooms/1a_show_stage/1a_b1_c1_f1.jpg';
+
+/** Page d'aperçu : un cadre par preset, mêmes effets CSS que style/scenes.css. */
+function writePreview(config) {
+  const frames = Object.entries(config.presets).map(([name, preset]) => {
+    const src = `../../${config.output.dir}/${name}.webp`;
+    const lines = preset.scanlines
+      ? `<div class="lines" style="background-image:repeating-linear-gradient(to bottom, rgba(255,255,255,${preset.scanlines.alpha}) 0 1px, transparent 1px ${preset.scanlines.spacing}px)"></div>`
+      : '';
+    const band = preset.trackingBand
+      ? `<div class="track" style="animation-duration:${preset.trackingBand.duration}s"><div class="band" style="height:${preset.trackingBand.height * 2}px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,${preset.trackingBand.alpha}),rgba(255,255,255,0))"></div></div>`
+      : '';
+    return `<figure><div class="frame"><img class="bg" src="../../${PREVIEW_BACKGROUND}" alt=""><img class="noise" src="${src}" alt="">${lines}${band}</div><figcaption>${name}</figcaption></figure>`;
+  }).join('\n');
+
+  const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Aperçu du bruit vidéo</title>
+<style>
+body { margin: 0; padding: 16px; background: #111; color: #ddd; font: 14px monospace; display: flex; flex-wrap: wrap; gap: 16px; }
+figure { margin: 0; }
+.frame { position: relative; width: 600px; height: 360px; overflow: hidden; background: #000; }
+.frame > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bg { object-fit: cover; object-position: left; }
+.noise { image-rendering: pixelated; }
+.track { animation: track linear infinite; }
+.band { position: absolute; left: 0; right: 0; top: 0; transform: translateY(-100%); }
+@keyframes track { from { transform: translateY(0); } to { transform: translateY(110%); } }
+</style></head><body>
+<!-- Généré par npm run bruit : ne pas éditer. -->
+${frames}
+</body></html>
+`;
+  fs.writeFileSync(path.join(__dirname, 'apercu.html'), html);
+}
+
 async function main() {
   const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   const requested = process.argv[2];
@@ -185,6 +222,8 @@ async function main() {
   for (const name of names) {
     await generatePreset(name, config.presets[name], config.output);
   }
+  writePreview(config);
+  console.log('Aperçu : tools/bruit/apercu.html');
 }
 
 main().catch(error => {

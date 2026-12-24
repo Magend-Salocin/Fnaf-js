@@ -478,43 +478,6 @@ class GifPlayer {
 }
 
 
-/**
- * Load an animated GIF and register it for canvas rendering.
- * @param {string} id       unique key (e.g. "jumpscare1")
- * @param {string} url      path to the .gif file
- * @param {number} x        destination X on the canvas
- * @param {number} y        destination Y on the canvas
- * @param {number} [w]      destination width  (defaults to gif's native width)
- * @param {number} [h]      destination height (defaults to gif's native height)
- * @param {boolean} [autoPlay=true] start playing immediately
- * @returns {Promise<GifPlayer>}
- */
-async function loadGif(id, url, x, y, w, h, autoPlay = true) {
-    const player = new GifPlayer();
-    await player.load(url);
-    gifRegistry[id] = {
-        player,
-        x: x ?? 0,
-        y: y ?? 0,
-        w: w ?? player.width,
-        h: h ?? player.height,
-        visible: true
-    };
-    if (autoPlay) player.play();
-    return player;
-}
-
-/** Draw every visible GIF onto the given context (call once per render tick). */
-function drawGifs(ctx) {
-    for (const key in gifRegistry) {
-        const entry = gifRegistry[key];
-        if (entry.visible && entry.player.ready) {
-            entry.player.update();   // advance on its own clock, independent of game FPS
-            entry.player.drawFrame(ctx, entry.x, entry.y, entry.w, entry.h);
-        }
-    }
-}
-
 /** Show / hide a GIF by id. */
 function showGif(id)  { 
 
@@ -528,13 +491,6 @@ function hideGif()  {
   document.getElementById('gameCanvasGif').style.display = 'none';
   document.getElementById('gameCanvas').style.display = 'block';
   //if (gifRegistry[id]) gifRegistry[id].visible = false; 
-}
-
-/** Fully remove a GIF (stops playback & frees memory). */
-function removeGif(id) {
-    if (!gifRegistry[id]) return;
-    gifRegistry[id].player.stop();
-    delete gifRegistry[id];
 }
 
 function isGif(img) {

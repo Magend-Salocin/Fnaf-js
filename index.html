@@ -14,6 +14,7 @@
 	<link href="https://fonts.googleapis.com/css?family=Press+Start+2P&subset=latin,greek" rel="stylesheet" type="text/css">
 	<link rel="stylesheet" href="style/style.css">
 	<link rel="stylesheet" href="style/camera.css">
+	<link rel="stylesheet" href="style/scenes.css">
 	<link rel="stylesheet" href="style/start-screen.css">
 	<link rel="stylesheet" href="style/timer.css">
 	<link rel="stylesheet" href="style/power-status.css">
@@ -288,6 +289,8 @@
 
 	<!-- Canvas et affichages -->
 	<canvas id="gameCanvas"></canvas>
+	<!-- Vue caméra : scène DOM posée sur le canvas (script/core/scene_engine.js) -->
+	<div id="camera-scene" class="camera-scene" hidden></div>
 	<img id="gameCanvasGif" class="gameCanvas" style="display:none">
 
 	<!--
@@ -604,9 +607,9 @@
 		<script src="script/state/game_state.js"></script>
 		<script src="script/loaders/rooms_config.js"></script>
 		<script src="script/loaders/data.js"></script>
+		<script src="script/loaders/camera_scenes.js"></script>
 		<script src="script/loaders/assets.js"></script>
 		<script src="script/loaders/logs_database.js"></script>
-		<script src="script/loaders/parasites_config.js"></script>
 		<script src="script/loaders/random_events_data.js"></script>
 		<script src="script/loaders/tapes_data.js"></script>
 		<script src="script/loaders/journals_data.js"></script>
@@ -620,6 +623,7 @@
 		<script src="script/core/rewards.js"></script>
 		<script src="script/core/sprite_atlas.js"></script>
 		<script src="script/core/random_events_engine.js"></script>
+		<script src="script/core/scene_engine.js"></script>
 		<script src="script/core/gif_player.js"></script>
 		<script src="script/core/sounds.js"></script>
 		<script src="script/core/language.js"></script>

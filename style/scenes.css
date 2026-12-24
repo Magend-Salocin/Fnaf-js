@@ -1,0 +1,136 @@
+/*
+ * Scènes des caméras (script/core/scene_engine.js). Tout est en pixels de
+ * scène (1200 x 720 pour la plupart des salles) : .scene-viewport est mis à
+ * l'échelle de l'écran par un transform.
+ */
+
+.camera-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    background: #000;
+}
+
+.camera-scene[hidden],
+.camera-scene [hidden] {
+    display: none !important;
+}
+
+.scene-viewport {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: #000;
+}
+
+/* Calques qui suivent le panoramique. */
+.scene-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    will-change: transform;
+}
+
+.scene-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Image pleine hauteur, largeur selon ses proportions : même repère que
+   l'image de base de la salle. */
+.scene-image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.scene-image.scene-positioned {
+    height: auto;
+}
+
+/* ---------- Bruit vidéo ---------- */
+
+.scene-noise,
+.scene-burst,
+.scene-recharge {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Le bruit est généré à mi-résolution (video_noise.json, output.scale) :
+   agrandi sans lissage, le grain reste net. */
+.scene-noise-anim,
+.scene-burst {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+.scene-scanlines {
+    position: absolute;
+    inset: 0;
+}
+
+/* Bande claire qui descend : la piste fait la hauteur de la scène, et son
+   translateY en % parcourt donc toute la hauteur. */
+.scene-tracking-track {
+    position: absolute;
+    inset: 0;
+    animation: scene-tracking linear infinite;
+}
+
+.scene-tracking-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    transform: translateY(-100%);
+}
+
+@keyframes scene-tracking {
+    from { transform: translateY(0); }
+    to   { transform: translateY(110%); }
+}
+
+/* ---------- Recharge ---------- */
+
+.scene-recharge {
+    background: #000;
+}
+
+.scene-recharge-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #fff;
+    font: 20px 'Press Start 2P', monospace;
+    text-align: center;
+}
+
+/* ---------- Zones d'action ---------- */
+
+.scene-action {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+}

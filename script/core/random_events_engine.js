@@ -11,9 +11,9 @@
       caméra affichée / type de déclencheur) et tire au sort
       si un événement doit s'activer.
    3. Joue le son associé via ta fonction playSound() existante.
-   4. Dessine l'image de l'événement actif par-dessus la pièce
-      (à appeler depuis drawWithCamera, juste après le dessin
-      de la pièce et avant le restore()).
+   4. Indique l'événement visible sur une caméra
+      (getVisibleEvent), que le moteur de scènes pose dans le
+      calque `events` de la scène.
    5. Permet d'enregistrer des handlers JS custom par événement
       (RANDOM_EVENT_HANDLERS) pour la logique spécifique
       (ex: GAB-008 ne peut apparaître que si GAB-007 a eu lieu).
@@ -358,7 +358,7 @@ function updateGlobalEvents(deltaSeconds) {
 
 
 /* ============================================================
-   RENDU (appelé depuis drawWithCamera, dans le repère room)
+   RENDU (lu par le moteur de scènes des caméras)
    ============================================================ */
 /**
  * Noms des animatronics présents dans la salle, triés.
@@ -376,57 +376,40 @@ function getAnimatronicNamesInRoom(cameraId) {
 }
 
 /**
- * @param {HTMLImageElement} baseImage image de base de la caméra, pour
- *   convertir les coordonnées des calques (pixels de l'image de base).
+ * Événement à montrer sur une caméra, pour le moteur de scènes
+ * (script/core/scene_engine.js), ou null. Joue son son la première fois
+ * qu'il apparaît pendant une visite de la caméra.
+ * @param {string} cameraId
+ * @returns {{event: Object, image: HTMLImageElement|null}|null}
  */
-function drawActiveRandomEventOverlay(ctx, camera, room, baseImage) {
-  const event = getActiveEventForCamera(camera.id);
-  const animatronic = getAnimatronicNamesInRoom(camera.id);
+function getVisibleRandomEvent(cameraId) {
+  const event = getActiveEventForCamera(cameraId);
+  if (!event || (!event.imagePath && !event.layers)) return null;
 
-  if (!event || (!event.imagePath && !event.layers)) return;
+  // Un événement lié à un animatronic ne s'affiche que s'il est dans la
+  // salle (ex : GAB-001 avec Freddy).
+  const animatronic = getAnimatronicNamesInRoom(cameraId);
+  if (normalizeAnimatronicList(animatronic) !== normalizeAnimatronicList(event.animatronic)) return null;
 
-  // Si l'événement a un animatronic associé, ne le dessine que si l'animatronic est présent dans la pièce (ex: GAB-001 ne se déclenche que si Bonnie est là).
-  if (normalizeAnimatronicList(animatronic) !== normalizeAnimatronicList(event.animatronic)) return;
-
-  // Calques prioritaires sur l'image pleine ; rien n'est dessiné tant que
-  // les ressources ne sont pas chargées.
-  const img = loadedHiddenEventImages[event.id];
-  const useLayers = Boolean(event.layers);
-  if (useLayers) {
-    if (!baseImage || !SpriteAtlas.isReady(event.layers)) return;
-  } else if (!img || !img.complete || img.naturalWidth === 0) {
-    return;
+  // Rien n'est montré tant que les ressources ne sont pas chargées.
+  const image = loadedHiddenEventImages[event.id] || null;
+  if (event.layers) {
+    if (!SpriteAtlas.isReady(event.layers)) return null;
+  } else if (!image || !image.complete || image.naturalWidth === 0) {
+    return null;
   }
 
-  // Si l'événement a un son associé, le jouer (mais pas à chaque frame)
+  // Le son n'est pas rejoué tant qu'on reste sur la même caméra.
   if (event.sound) {
-    // Ne rejoue pas le son tant qu'on reste sur la même caméra.
     if (!event.cameraId || _lastSoundCameraVisitByEvent[event.id] !== _cameraVisitToken) {
-      playSound(event.sound); // réutilise ton système de son existant
+      playSound(event.sound);
       if (event.cameraId) {
         _lastSoundCameraVisitByEvent[event.id] = _cameraVisitToken;
       }
     }
   }
 
-  if (useLayers) {
-    SpriteAtlas.drawLayers(ctx, event.layers, {
-      sourceX: Math.max(0, Math.min(room.cameraOffset, baseImage.width - room.width)),
-      scaleY: room.height / baseImage.height,
-      grade: room.propGrade,
-      cacheKey: camera.id
-    });
-    return;
-  }
-
-  // Dessine l'image cachée par-dessus la pièce, alignée sur le
-  // panoramique actuel de la pièce (même logique que drawRoom).
-  const sourceX = Math.max(0, Math.min(room.cameraOffset, img.width - room.width));
-  ctx.drawImage(
-    img,
-    sourceX, 0, room.width, img.height,
-    0, 0, room.width, room.height
-  );
+  return { event, image };
 }
 
 /* ============================================================
@@ -438,7 +421,12 @@ const RandomEvents = {
   updateGlobal: updateGlobalEvents,
   notifyCameraSwitch,
   notifyUserInput,
-  drawActiveOverlay: drawActiveRandomEventOverlay,
+  getVisibleEvent: getVisibleRandomEvent,
+  // Déclenche un événement par son id (actions des scènes de caméra).
+  trigger: (eventId) => {
+    if (!RANDOM_EVENTS[eventId]) return console.warn(`[RandomEvents] Événement inconnu : ${eventId}`);
+    triggerEvent(RANDOM_EVENTS[eventId]);
+  },
   resetForNewNight: resetRandomEventsForNewNight,
   // Debug : RandomEvents.forceTrigger('FRT-001') dans la console DevTools.
   // L'événement reste affiché jusqu'à la fin de la nuit, pour régler un placement.

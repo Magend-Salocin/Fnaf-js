@@ -146,6 +146,65 @@
     });
   }
 
+  // 10. Scènes des caméras (camera_scenes.json) : une scène par caméra,
+  //     types de calque, conditions et effets connus, presets de bruit
+  //     existants, un état par défaut (sans condition) en fin de liste.
+  //     La présence des fichiers est vérifiée par tools/check_assets.js.
+  if (typeof CAMERA_SCENES !== 'undefined') {
+    const LAYER_TYPES = new Set(['image', 'anim', 'atlas', 'events', 'overlay']);
+    const CONDITIONS = new Set(['b', 'c', 'f', 'foxy', 'foxyPhase', 'night', 'lang', 'hour', 'power', 'flag', 'notFlag']);
+    const EFFECTS = new Set(['playSound', 'flag', 'unflag', 'event']);
+    const presets = (typeof VIDEO_NOISE !== 'undefined' ? VIDEO_NOISE.presets : {}) || {};
+    const soundIds = typeof gameSounds !== 'undefined' ? new Set(gameSounds.map(s => s.id)) : null;
+
+    const checkWhen = (where, when) => Object.keys(when || {}).forEach(key => {
+      if (!CONDITIONS.has(key)) report(`${where} : condition "${key}" inconnue.`);
+    });
+    const checkPreset = (where, name) => {
+      if (name && !presets[name]) report(`${where} : preset de bruit "${name}" absent de video_noise.json.`);
+    };
+
+    (typeof cameras !== 'undefined' ? cameras : []).forEach(camera => {
+      if (!CAMERA_SCENES[camera.id]) report(`Caméra ${camera.id} : aucune scène dans camera_scenes.json.`);
+    });
+
+    Object.entries(CAMERA_SCENES).forEach(([cameraId, scene]) => {
+      const where = `Scène ${cameraId}`;
+      const room = typeof roomsArray !== 'undefined' ? roomsArray.find(r => r.cameraId === cameraId) : null;
+      if (!room) report(`${where} : aucune salle de rooms_config.json n'a cette caméra.`);
+
+      checkPreset(where, scene.noise?.preset);
+      Object.entries(scene.transitions || {}).forEach(([kind, t]) => checkPreset(`${where}, transition ${kind}`, t?.noise));
+
+      (scene.layers || []).forEach((layer, index) => {
+        const layerWhere = `${where}, calque ${layer.id || index}`;
+        if (!LAYER_TYPES.has(layer.type)) report(`${layerWhere} : type "${layer.type}" inconnu.`);
+        checkWhen(layerWhere, layer.when);
+        if (layer.type === 'image' && layer.states) {
+          layer.states.forEach(state => checkWhen(layerWhere, state.when));
+          if (layer.states[layer.states.length - 1]?.when) {
+            report(`${layerWhere} : le dernier état a une condition ; sans état par défaut, la salle peut rester noire.`);
+          }
+        }
+        if ((layer.type === 'anim' || layer.type === 'overlay') && !layer.src) report(`${layerWhere} : src manquant.`);
+        if (layer.type === 'atlas' && !Array.isArray(layer.sprites)) report(`${layerWhere} : liste "sprites" manquante.`);
+      });
+
+      (scene.actions || []).forEach(action => {
+        const actionWhere = `${where}, action ${action.id}`;
+        checkWhen(actionWhere, action.when);
+        const zone = action.zone || {};
+        if (![zone.x, zone.y, zone.w, zone.h].every(Number.isFinite)) report(`${actionWhere} : zone incomplète (x, y, w, h).`);
+        [].concat(action.do || []).forEach(effect => {
+          const [verb, argument] = [effect.slice(0, effect.indexOf(':')), effect.slice(effect.indexOf(':') + 1)];
+          if (!EFFECTS.has(verb)) report(`${actionWhere} : effet "${effect}" inconnu.`);
+          if (verb === 'playSound' && soundIds && !soundIds.has(argument)) report(`${actionWhere} : son "${argument}" introuvable.`);
+          if (verb === 'event' && typeof RANDOM_EVENTS !== 'undefined' && !RANDOM_EVENTS[argument]) report(`${actionWhere} : événement "${argument}" inconnu.`);
+        });
+      });
+    });
+  }
+
   if (issues.length > 0) {
     console.warn(`[ConfigValidator] ${issues.length} incohérence(s) détectée(s) dans la configuration :`);
     issues.forEach(issue => console.warn(`  - ${issue}`));
