@@ -54,6 +54,71 @@ body {
     }
 }
 
+/* ---------- Commandes tactiles (script/mechanics/touch_controls.js) ----------
+   html.touch-ui est posé sur les écrans dont le pointeur principal est le
+   doigt. La page fait 1280 px de large et l'iPhone l'affiche réduite d'un
+   tiers environ : 66 px dans la page font 44 px réels, le minimum pour un
+   doigt. */
+
+/* Le plan est remplacé par la barre de caméras : ses boutons de 14 px
+   (21 px une fois le plan agrandi) restent trop petits au doigt, et les
+   caméras voisines (2A/2B) sont trop proches pour agrandir leurs zones. */
+html.touch-ui #cameraLayout {
+    visibility: hidden;
+}
+
+.camera-quick {
+    display: none;
+}
+
+html.touch-ui .camera-quick {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    display: flex;
+    gap: 4px;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, 0.55);
+}
+
+html.touch-ui .camera-quick.hidden {
+    display: none;
+}
+
+.camera-quick-btn {
+    flex: 1;
+    min-height: 66px;
+    padding: 0;
+    border: 1px solid #555;
+    border-radius: 2px;
+    background: rgba(40, 40, 40, 0.85);
+    color: #ddd;
+    font: 16px 'Press Start 2P', monospace;
+    touch-action: manipulation;
+}
+
+.camera-quick-btn.active {
+    border-color: #66c8ff;
+    background: rgba(20, 70, 100, 0.9);
+    color: #fff;
+}
+
+/* Le nom de la caméra remonte au-dessus de la barre. */
+html.touch-ui #camera-name {
+    bottom: 86px;
+}
+
+/* Portes et lumières : zones agrandies sans changer l'affichage. Porte et
+   lumière d'un même côté sont à 77 px l'une de l'autre pour 50 px de haut :
+   12 px de plus en haut et en bas ne les fait pas se chevaucher. */
+html.touch-ui .btndoorAndLight::after {
+    content: "";
+    position: absolute;
+    inset: -12px -16px;
+}
+
 /* Le jeu se joue en paysage : en portrait sur un écran tactile, on demande
    de tourner l'appareil. L'écran de clé passe devant : on saisit la clé
    en portrait. */

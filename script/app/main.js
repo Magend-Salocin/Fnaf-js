@@ -43,6 +43,9 @@ function handleOfficeMouseLook(event) {
     RandomEvents.notifyUserInput(); // Notifie de l'activité utilisateur (GAB-006)
   }
   if (activeView !== 'office' || gameEnd) return;
+  // Un bouton du HUD (tablette, volume...) ne doit pas faire tourner le
+  // regard : au doigt, le toucher passe aussi par pointerdown sur la page.
+  if (event.target instanceof Element && event.target.closest('button')) return;
 
   const viewportWidth = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
   const pointerX = Math.max(0, Math.min(viewportWidth, event.clientX));
@@ -80,6 +83,7 @@ function setupEventListeners() {
 
   
   document.getElementById('camera-panel').addEventListener('click', () => showCloseCamera());
+  TouchControls.buildCameraStrip();
 
   /*Gestion des portes*/
   document.getElementById('left-door-toggle').addEventListener('click', () => toggleDoor('left'));

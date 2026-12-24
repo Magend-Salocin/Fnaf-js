@@ -17,7 +17,7 @@ Plan pour passer de l'état archivé fin 2026 à une version jouable et fluide s
 | 2 | Fait : `camera_scenes.json`, `scene_engine.js`, ancien dessin caméra retiré |
 | 3 | Fait : `sounds.js` sur Web Audio (sons longs en streaming), à valider sur iPhone |
 | 4 | Fait : dessin en `requestAnimationFrame`, ventilateur en GIF natif (CSS), `GifPlayer` retiré |
-| 5 | À faire |
+| 5 | Fait en partie : barre de caméras, tablette visible dans le bureau, zones des portes agrandies ; viewport réel non fait |
 | 6 | À faire |
 
 ## Problèmes constatés
@@ -238,6 +238,14 @@ Pistes, à confirmer avec les retours de jeu sur téléphone :
 - Plan des caméras : boutons d'au moins 44 px réels, plan agrandi ou caméras en liste sur petits écrans.
 - Écoute de `pointerdown` plutôt que `click` pour les actions de jeu (réaction immédiate), et retour visuel au toucher.
 - Plein écran ou application installée (PWA) : vérifier le comportement en mode standalone.
+
+Réalisé, sans retour de jeu sur téléphone (à ajuster après la recette) :
+
+- Barre de caméras en bas de l'écran à la place du plan, au doigt seulement (`touch_controls.js`, `style/web.css`). Le plan ne permettait pas des zones de 44 px réels : 2A et 2B sont à 30 px réels l'une de l'autre.
+- Bouton de la tablette visible aussi dans le bureau, au même endroit pour ouvrir et fermer.
+- Zones tactiles des portes et des lumières agrandies, sans changer l'affichage.
+- Toucher un bouton ne fait plus tourner le regard.
+- Non fait : le viewport réel. Toute l'interface est placée en pixels pour une page de 1280 px ; la reprendre est une refonte du HUD, à décider après la recette sur iPhone.
 
 Critères :
 

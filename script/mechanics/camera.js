@@ -39,7 +39,7 @@ function updateOfficeLookControls() {
  * ecrans du decor, et les cameras se levent en cliquant sur le bloc de
  * moniteurs (cf. office_hotspots.json).
  */
-const CAMERA_HUD_PANEL_IDS = Object.freeze(['camera-panel', 'powerUsage', 'usage-status', 'camera-name']);
+const CAMERA_HUD_PANEL_IDS = Object.freeze(['camera-panel', 'powerUsage', 'usage-status', 'camera-name', 'camera-quick']);
 
 function updateCameraHudVisibility() {
   const shouldShow = activeView === 'camera' && !gameEnd;
@@ -47,6 +47,12 @@ function updateCameraHudVisibility() {
   CAMERA_HUD_PANEL_IDS.forEach(id => {
     document.getElementById(id)?.classList.toggle('hidden', !shouldShow);
   });
+
+  // Au doigt, le bloc de moniteurs du bureau est une cible discrète : le
+  // bouton de la tablette reste affiché, au même endroit dans les deux vues.
+  if (TouchControls.isTouchUi && !gameEnd) {
+    document.getElementById('camera-panel')?.classList.remove('hidden');
+  }
 }
 
 /**
@@ -223,6 +229,7 @@ function activateCamera(cameraId) {
     updateOfficeDoorVisibility();
     updateViewDependentHud();
     activeCamera = cameraId; // Définit la caméra active
+    TouchControls.onCameraChanged(cameraId);
     if (typeof RandomEvents !== 'undefined') {
       RandomEvents.notifyCameraSwitch(cameraId); // Notifie du changement de caméra
     }
