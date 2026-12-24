@@ -123,6 +123,92 @@ const SceneEngine = (() => {
     return entry;
   }
 
+  /* ---------------- Ambiance ----------------
+     Petits mouvements de la salle, en CSS (style/scenes.css) : halo de
+     lampe qui grésille, lumière qui baisse, étoiles suspendues qui se
+     balancent, paillettes, poussière. Format : Scenes_Cameras.md. */
+
+  /** Copie floutée sur les bords d'une zone de l'image de base, qui oscille
+      autour de son point d'accroche : elle recouvre l'original, il n'y a
+      pas de doublon visible. */
+  function buildSway(item, parent) {
+    const element = createElement('div', 'scene-sway', parent);
+    applyBox(element, item);
+    const [pivotX, pivotY] = item.pivot || [item.w / 2, 0];
+    element.style.transformOrigin = `${pivotX}px ${pivotY}px`;
+    element.style.setProperty('--sway-angle', `${item.angle ?? 1.5}deg`);
+    element.style.animationDuration = `${item.duration ?? 5}s`;
+    element.style.animationDelay = `${-(item.phase ?? 0)}s`;
+    return element;
+  }
+
+  function buildGlow(item, parent) {
+    const element = createElement('div', `scene-glow scene-glow-${item.rhythm || 'breathe'}`, parent);
+    const radius = item.r || 150;
+    element.style.left = `${item.x - radius}px`;
+    element.style.top = `${item.y - radius}px`;
+    element.style.width = element.style.height = `${radius * 2}px`;
+    element.style.setProperty('--glow-color', item.color || 'rgba(255, 244, 214, 0.35)');
+    return element;
+  }
+
+  function buildSparkles(item, parent) {
+    (item.points || []).forEach(([x, y], index) => {
+      const element = createElement('div', 'scene-sparkle', parent);
+      element.style.left = `${x}px`;
+      element.style.top = `${y}px`;
+      element.style.animationDelay = `${(index * 1.37) % 4}s`;
+    });
+  }
+
+  function buildDust(item, parent) {
+    const zone = createElement('div', 'scene-dust', parent);
+    applyBox(zone, item);
+    for (let index = 0; index < (item.count || 8); index++) {
+      const mote = createElement('span', null, zone);
+      // Positions et rythmes répartis sans hasard : la scène reste identique
+      // d'une ouverture à l'autre.
+      mote.style.left = `${(index * 37) % 100}%`;
+      mote.style.top = `${(index * 61 + 13) % 100}%`;
+      mote.style.animationDuration = `${7 + (index * 3) % 6}s`;
+      mote.style.animationDelay = `${-index * 1.9}s`;
+    }
+  }
+
+  function buildAmbience(items, world, viewport, before) {
+    if (!items?.length) return { sways: [] };
+    const layer = createElement('div', 'scene-layer scene-ambience');
+    world.insertBefore(layer, before || null);
+    const sways = [];
+    items.forEach(item => {
+      if (item.type === 'sway') sways.push(buildSway(item, layer));
+      else if (item.type === 'glow') buildGlow(item, layer);
+      else if (item.type === 'sparkle') buildSparkles(item, layer);
+      else if (item.type === 'dust') buildDust(item, layer);
+      else if (item.type === 'dim') {
+        const dim = createElement('div', 'scene-dim', viewport);
+        dim.style.setProperty('--dim-depth', item.depth ?? 0.25);
+        dim.style.animationDuration = `${item.duration ?? 9}s`;
+      }
+    });
+    return { sways };
+  }
+
+  /** Les zones qui se balancent copient l'image de base affichée. */
+  function updateSways() {
+    const base = getBaseImage();
+    if (!current.ambience.sways.length || !base || !base.naturalWidth) return;
+    const src = base.currentSrc || base.src;
+    if (src === current.swaySrc) return;
+    current.swaySrc = src;
+    const width = base.naturalWidth * (current.room.height / base.naturalHeight);
+    current.ambience.sways.forEach(element => {
+      element.style.backgroundImage = `url("${src}")`;
+      element.style.backgroundSize = `${width}px ${current.room.height}px`;
+      element.style.backgroundPosition = `${-parseFloat(element.style.left)}px ${-parseFloat(element.style.top)}px`;
+    });
+  }
+
   function buildNoise(noise, viewport) {
     if (!noise?.preset) return null;
     const preset = VIDEO_NOISE.presets[noise.preset] || {};
@@ -176,6 +262,8 @@ const SceneEngine = (() => {
     const world = createElement('div', 'scene-world', viewport);
 
     const layers = (scene.layers || []).map(layer => buildLayer(layer, world, viewport));
+    // Juste au-dessus de l'image de base : les événements passent devant.
+    const ambience = buildAmbience(scene.ambience, world, viewport, layers[1]?.container);
     const actions = (scene.actions || []).map(action => buildAction(action, world));
     buildNoise(scene.noise, viewport);
 
@@ -189,8 +277,8 @@ const SceneEngine = (() => {
     recharge.hidden = true;
 
     return {
-      cameraId, scene, room, viewport, world, layers, actions, burst, recharge, rechargeText,
-      rechargeLabel: null, sourceX: null
+      cameraId, scene, room, viewport, world, layers, ambience, actions, burst, recharge, rechargeText,
+      rechargeLabel: null, sourceX: null, swaySrc: null
     };
   }
 
@@ -361,6 +449,7 @@ const SceneEngine = (() => {
     if (entering) layout();
 
     const stateChanged = updateLayers(getContext(cameraId));
+    updateSways();
     updatePan(cameraOffset);
     updateRecharge(isRecharging, remainingSeconds);
 

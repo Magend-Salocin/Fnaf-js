@@ -264,6 +264,65 @@ html.touch-ui .retro-screen {
     flex: 1;
     height: auto;
     min-height: 0;
+    gap: 6px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+}
+
+/* Lecture au doigt. Les logs sont dessinés sur 64 colonnes (cadres,
+   tableaux, points de conduite) : une colonne de 64 caractères alignée à
+   gauche garde leur mise en page, là où centrer chaque ligne la cassait.
+   70ch et non 64 : les traits de cadre (═, ║) sont un peu plus larges
+   que les lettres dans certaines polices et repoussaient le dernier
+   caractère à la ligne.
+   21 px de page font environ 14 px réels sur iPhone. Consolas n'existe pas
+   sur iPhone : Menlo à la place de Courier New, trop maigre. */
+.retro-shell-touch .retro-shell-line {
+    width: 70ch;
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: left;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 21px;
+    line-height: 1.45;
+    animation: shell-line-in 0.18s ease-out both;
+}
+
+.retro-shell-touch .retro-shell-echo {
+    padding-bottom: 6px;
+    border-bottom: 1px dashed rgba(0, 255, 102, 0.3);
+}
+
+@keyframes shell-line-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Curseur bloc au bout du texte en cours de frappe. */
+.retro-shell-typing::after {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: currentColor;
+    animation: retroBlink 0.8s steps(1) infinite;
+}
+
+.retro-shell-skip {
+    display: none;
+}
+
+html.touch-ui .retro-shell-skip:not([hidden]) {
+    display: block;
+    padding: 4px 0;
+    color: rgba(0, 255, 102, 0.6);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-align: center;
+    animation: retroBlink 1.6s steps(1) infinite;
 }
 
 /* Une seule rangée en bas, qu'on fait glisser du doigt : le document
@@ -301,6 +360,13 @@ html.touch-ui .retro-screen {
 
 .retro-shell-command:active {
     background: rgba(0, 120, 48, 0.7);
+}
+
+/* Le document affiché reste marqué dans la barre. */
+.retro-shell-command.active {
+    border-color: var(--rc-green, #00ff66);
+    background: rgba(0, 90, 36, 0.75);
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.35) inset;
 }
 
 html.touch-ui .btndoorAndLight::after {

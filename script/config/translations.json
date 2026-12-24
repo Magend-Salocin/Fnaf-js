@@ -33,7 +33,8 @@
         "archivesTapes": "CASSETTES",
         "archivesTerminal": "TERMINAL",
         "archivesJournals": "JOURNAUX",
-        "archivesClose": "FERMER"
+        "archivesClose": "FERMER",
+        "terminalSkip": "TOUCHER LE TEXTE POUR TOUT AFFICHER"
       },
       "powerPanel": {
         "officePrefix": "BUREAU",
@@ -126,7 +127,8 @@
         "archivesTapes": "TAPES",
         "archivesTerminal": "TERMINAL",
         "archivesJournals": "JOURNALS",
-        "archivesClose": "CLOSE"
+        "archivesClose": "CLOSE",
+        "terminalSkip": "TAP THE TEXT TO SHOW IT ALL"
       },
       "powerPanel": {
         "officePrefix": "OFFICE",

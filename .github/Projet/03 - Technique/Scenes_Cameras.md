@@ -43,6 +43,29 @@ Les calques sont empilés dans l'ordre de la liste : le premier est au fond.
 
 `x`, `y`, `w`, `h` placent un calque `image`, `anim` ou `overlay` en pixels de scène. Sans `h`, la hauteur suit les proportions du fichier.
 
+## Ambiance
+
+`ambience` (facultatif) liste de petits mouvements qui évitent une image figée. Ils sont posés juste au-dessus de l'image de base, sous les événements, et suivent le panoramique ; positions en pixels de scène, c'est-à-dire de l'image (1600 x 720 pour la plupart des salles). Tout est en CSS (`style/scenes.css`), coupé avec `prefers-reduced-motion`.
+
+| Type | Champs | Effet |
+|------|--------|-------|
+| `sway` | `x`, `y`, `w`, `h`, `pivot` [x, y] dans la zone (défaut : milieu du haut), `angle` en degrés (1,5), `duration` en s (5), `phase` en s | La zone de l'image de base oscille autour de son point d'accroche (étoiles suspendues). C'est une copie aux bords fondus de l'image affichée, mise à jour quand l'état change : garder un angle faible et une zone dont les bords sont sombres et unis, sinon le décalage se voit. |
+| `glow` | `x`, `y` (centre), `r` (150), `rhythm` : `breathe` ou `buzz`, `color` | Halo de lampe qui respire lentement, ou néon qui grésille par salves. |
+| `dim` | `depth` (0,25), `duration` en s (9) | Toute la salle baisse brièvement une fois par cycle, comme une ampoule qui faiblit. Ne suit pas le panoramique. |
+| `sparkle` | `points` : [[x, y], ...] | Reflets brefs, décalés, sur des paillettes ou des étoiles. |
+| `dust` | `x`, `y`, `w`, `h`, `count` (8) | Poussière qui flotte dans un faisceau. |
+
+Exemple (caméra 4A, la lampe du couloir) :
+
+```json
+"ambience": [
+  { "type": "glow", "x": 360, "y": 70, "r": 280, "rhythm": "buzz", "color": "rgba(255, 252, 235, 0.3)" },
+  { "type": "dust", "x": 160, "y": 40, "w": 420, "h": 380, "count": 10 }
+]
+```
+
+Le validateur signale un type inconnu ou une zone incomplète.
+
 ## Conditions `when`
 
 Toutes les conditions d'un `when` doivent être vraies.

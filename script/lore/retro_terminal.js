@@ -442,12 +442,37 @@ class RetroTerminal {
             TouchControls.isTouchUi && typeof options.quickCommands === "function";
         terminal.content.classList.toggle("retro-shell-touch", useCommandButtons);
 
-        // Fonction utilitaire pour scroller vers le bas
+        // Le journal suit le texte tant qu'on est en bas. Si on remonte
+        // pour relire, il ne nous y ramène plus à chaque lettre.
+        let followOutput = true;
+        log.addEventListener("scroll", () => {
+            followOutput = log.scrollTop + log.clientHeight >= log.scrollHeight - 40;
+        }, { passive: true });
+
         const scrollToBottom = () => {
             setTimeout(() => {
-                log.scrollTop = log.scrollHeight;
+                if (followOutput) log.scrollTop = log.scrollHeight;
             }, 0);
         };
+
+        /* Textes en cours de frappe. Toucher le journal les termine d'un
+           coup : un long document se lit sans attendre la machine à écrire. */
+        const activeTypers = new Set();
+        const skipHint = document.createElement("div");
+        skipHint.className = "retro-shell-skip";
+        skipHint.hidden = true;
+        skipHint.textContent = TouchControls.panelText("terminalSkip", "TAP TO SHOW ALL");
+        log.after(skipHint);
+
+        const updateSkipHint = () => {
+            skipHint.hidden = activeTypers.size === 0;
+        };
+
+        // click et non pointerdown : faire défiler le journal du doigt ne
+        // doit pas compter comme un toucher.
+        log.addEventListener("click", () => {
+            [...activeTypers].forEach(typer => typer.finish());
+        });
 
         const printLine = (text, lineClass = "", remember = true) => {
             const line = document.createElement("div");
@@ -501,30 +526,51 @@ class RetroTerminal {
 
             const chars = text.split("");
             let i = 0;
+            let tickTimer = null;
 
-            TerminalAudio.hold(TERMINAL_CUES.typing);
-
-            const tick = () => {
-
-                if (i >= chars.length) {
-                    TerminalAudio.stop(TERMINAL_CUES.typing);
-                    onDone?.();
-                    return;
-                }
-
-                const ch = chars[i];
-
+            const appendChar = ch => {
                 if (ch === "\n") {
                     wrapper.appendChild(document.createElement("br"));
                 } else {
                     wrapper.appendChild(document.createTextNode(ch));
                 }
+            };
 
+            const typer = {
+                cancel() {
+                    clearTimeout(tickTimer);
+                    wrapper.classList.remove("retro-shell-typing");
+                },
+                finish() {
+                    clearTimeout(tickTimer);
+                    while (i < chars.length) appendChar(chars[i++]);
+                    activeTypers.delete(typer);
+                    updateSkipHint();
+                    wrapper.classList.remove("retro-shell-typing");
+                    TerminalAudio.stop(TERMINAL_CUES.typing);
+                    scrollToBottom();
+                    onDone?.();
+                }
+            };
+
+            activeTypers.add(typer);
+            updateSkipHint();
+            wrapper.classList.add("retro-shell-typing");
+            TerminalAudio.hold(TERMINAL_CUES.typing);
+
+            const tick = () => {
+
+                if (i >= chars.length) {
+                    typer.finish();
+                    return;
+                }
+
+                appendChar(chars[i]);
                 i += 1;
 
                 scrollToBottom();
 
-                setTimeout(tick, typewriterSpeed);
+                tickTimer = setTimeout(tick, typewriterSpeed);
             };
 
             tick();
@@ -592,7 +638,14 @@ class RetroTerminal {
             sequenceTimers.forEach(clearTimeout);
             sequenceTimers = [];
 
+            // Arrête les frappes en cours sans écrire leur fin.
+            activeTypers.forEach(typer => typer.cancel?.());
+            activeTypers.clear();
+            updateSkipHint();
+            TerminalAudio.stop(TERMINAL_CUES.typing);
+
             log.innerHTML = "";
+            followOutput = true;
             ShellSession.clear();
             scrollToBottom();
         };
@@ -626,6 +679,7 @@ class RetroTerminal {
             // Chaque commande repart d'un ecran vide : on ne lit que sa
             // reponse, et c'est elle qu'on retrouve a la reouverture.
             clearScreen();
+            lastCommand = cmdUpper;
 
             printLine(`> ${raw}`, "retro-shell-echo");
 
@@ -667,6 +721,8 @@ class RetroTerminal {
 
         // Reconstruite après chaque commande : l'heure et les anomalies
         // ouvrent de nouvelles archives en cours de nuit.
+        let lastCommand = null;
+
         function renderCommandButtons() {
             if (!useCommandButtons) return;
 
@@ -674,6 +730,7 @@ class RetroTerminal {
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "retro-shell-command";
+                button.classList.toggle("active", cmd.toUpperCase() === lastCommand);
                 button.textContent = cmd;
                 button.addEventListener("click", () => runCommand(cmd));
                 return button;

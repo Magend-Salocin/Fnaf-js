@@ -111,6 +111,7 @@ const TouchControls = (() => {
 
   return {
     isTouchUi,
+    panelText,
     buildCameraStrip,
     onCameraChanged,
     showCloseButton,

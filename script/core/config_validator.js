@@ -202,6 +202,16 @@
         if (layer.type === 'atlas' && !Array.isArray(layer.sprites)) report(`${layerWhere} : liste "sprites" manquante.`);
       });
 
+      (scene.ambience || []).forEach((item, index) => {
+        const itemWhere = `${where}, ambiance ${index} (${item.type})`;
+        if (!['sway', 'glow', 'dim', 'sparkle', 'dust'].includes(item.type)) report(`${itemWhere} : type inconnu.`);
+        if ((item.type === 'sway' || item.type === 'dust') && ![item.x, item.y, item.w, item.h].every(Number.isFinite)) {
+          report(`${itemWhere} : zone incomplète (x, y, w, h).`);
+        }
+        if (item.type === 'glow' && ![item.x, item.y].every(Number.isFinite)) report(`${itemWhere} : position x, y manquante.`);
+        if (item.type === 'sparkle' && !Array.isArray(item.points)) report(`${itemWhere} : liste "points" manquante.`);
+      });
+
       (scene.actions || []).forEach(action => {
         const actionWhere = `${where}, action ${action.id}`;
         checkWhen(actionWhere, action.when);

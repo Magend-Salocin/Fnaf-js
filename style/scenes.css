@@ -160,3 +160,141 @@
     position: absolute;
     max-width: none;
 }
+
+/* ---------- Ambiance des caméras (scene_engine.js, buildAmbience) ----------
+   Opacité et transformations seulement : le téléphone les anime sans
+   redessiner la scène. Positions en pixels de scène. */
+
+.scene-ambience {
+    pointer-events: none;
+}
+
+/* Zone de l'image qui se balance : bords fondus pour que la copie se
+   confonde avec l'original. */
+.scene-sway {
+    position: absolute;
+    background-repeat: no-repeat;
+    -webkit-mask-image:
+        linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+        linear-gradient(to bottom, #000 80%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+        linear-gradient(to bottom, #000 80%, transparent);
+    mask-composite: intersect;
+    animation: scene-sway ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+@keyframes scene-sway {
+    from { transform: rotate(calc(var(--sway-angle) * -1)); }
+    to { transform: rotate(var(--sway-angle)); }
+}
+
+/* Halo de lampe. breathe : respire lentement. buzz : néon fatigué qui
+   grésille par salves. */
+.scene-glow {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
+}
+
+.scene-glow-breathe {
+    animation: scene-glow-breathe 4.5s ease-in-out infinite alternate;
+}
+
+.scene-glow-buzz {
+    animation: scene-glow-buzz 7s steps(1) infinite;
+}
+
+@keyframes scene-glow-breathe {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+}
+
+@keyframes scene-glow-buzz {
+    0%, 40% { opacity: 1; }
+    41% { opacity: 0.2; }
+    42% { opacity: 0.9; }
+    43% { opacity: 0.1; }
+    45%, 80% { opacity: 1; }
+    81% { opacity: 0.45; }
+    83%, 100% { opacity: 1; }
+}
+
+/* Toute la salle baisse un instant, comme une ampoule qui faiblit. */
+.scene-dim {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    animation: scene-dim steps(1) infinite;
+}
+
+@keyframes scene-dim {
+    0%, 60% { opacity: 0; }
+    61% { opacity: var(--dim-depth); }
+    62% { opacity: 0; }
+    63% { opacity: calc(var(--dim-depth) * 0.6); }
+    66%, 100% { opacity: 0; }
+}
+
+/* Reflet bref sur une paillette ou une étoile. */
+.scene-sparkle {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 2px, transparent 3px),
+        linear-gradient(transparent 46%, rgba(255, 255, 255, 0.7) 50%, transparent 54%),
+        linear-gradient(90deg, transparent 46%, rgba(255, 255, 255, 0.7) 50%, transparent 54%);
+    opacity: 0;
+    transform: scale(0.3);
+    animation: scene-sparkle 4s ease-in-out infinite;
+}
+
+@keyframes scene-sparkle {
+    0%, 70%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+    80% { opacity: 1; transform: scale(1) rotate(20deg); }
+    90% { opacity: 0; transform: scale(0.5) rotate(40deg); }
+}
+
+/* Poussière qui flotte dans la lumière. */
+.scene-dust {
+    position: absolute;
+    overflow: hidden;
+}
+
+.scene-dust span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(255, 250, 230, 0.8);
+    opacity: 0;
+    animation: scene-dust linear infinite;
+}
+
+@keyframes scene-dust {
+    0% { opacity: 0; transform: translate(0, 0); }
+    20% { opacity: 0.8; }
+    80% { opacity: 0.6; }
+    100% { opacity: 0; transform: translate(30px, 60px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-sway,
+    .scene-glow,
+    .scene-dim,
+    .scene-sparkle,
+    .scene-dust span {
+        animation: none !important;
+    }
+
+    .scene-sparkle,
+    .scene-dust {
+        display: none;
+    }
+}

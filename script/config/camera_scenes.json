@@ -29,6 +29,16 @@
           "type": "events"
         }
       ],
+      "ambience": [
+        {
+          "type": "glow",
+          "x": 200,
+          "y": 480,
+          "r": 240,
+          "rhythm": "buzz",
+          "color": "rgba(255, 255, 240, 0.35)"
+        }
+      ],
       "actions": [],
       "transitions": {
         "enter": {
@@ -67,6 +77,13 @@
         {
           "id": "evenements",
           "type": "events"
+        }
+      ],
+      "ambience": [
+        {
+          "type": "dim",
+          "depth": 0.3,
+          "duration": 7
         }
       ],
       "actions": [],
@@ -146,6 +163,13 @@
           "type": "events"
         }
       ],
+      "ambience": [
+        {
+          "type": "dim",
+          "depth": 0.2,
+          "duration": 10
+        }
+      ],
       "actions": [],
       "transitions": {
         "enter": {
@@ -210,6 +234,26 @@
           "type": "events"
         }
       ],
+      "ambience": [
+        {
+          "type": "sway",
+          "x": 1370,
+          "y": 0,
+          "w": 230,
+          "h": 340,
+          "pivot": [
+            115,
+            0
+          ],
+          "angle": 1.2,
+          "duration": 6
+        },
+        {
+          "type": "dim",
+          "depth": 0.15,
+          "duration": 13
+        }
+      ],
       "actions": [],
       "transitions": {
         "enter": {
@@ -266,6 +310,37 @@
           "type": "events"
         }
       ],
+      "ambience": [
+        {
+          "type": "glow",
+          "x": 480,
+          "y": 270,
+          "r": 220,
+          "rhythm": "breathe",
+          "color": "rgba(255, 244, 214, 0.16)"
+        },
+        {
+          "type": "glow",
+          "x": 880,
+          "y": 260,
+          "r": 200,
+          "rhythm": "breathe",
+          "color": "rgba(255, 244, 214, 0.14)"
+        },
+        {
+          "type": "glow",
+          "x": 1320,
+          "y": 320,
+          "r": 220,
+          "rhythm": "breathe",
+          "color": "rgba(255, 244, 214, 0.16)"
+        },
+        {
+          "type": "dim",
+          "depth": 0.18,
+          "duration": 11
+        }
+      ],
       "actions": [],
       "transitions": {
         "enter": {
@@ -316,6 +391,37 @@
           "type": "events"
         }
       ],
+      "ambience": [
+        {
+          "type": "sparkle",
+          "points": [
+            [
+              560,
+              120
+            ],
+            [
+              1040,
+              90
+            ],
+            [
+              820,
+              330
+            ],
+            [
+              1180,
+              220
+            ],
+            [
+              690,
+              470
+            ],
+            [
+              1260,
+              400
+            ]
+          ]
+        }
+      ],
       "actions": [],
       "transitions": {
         "enter": {
@@ -356,6 +462,40 @@
           "type": "events"
         }
       ],
+      "ambience": [
+        {
+          "type": "sway",
+          "x": 0,
+          "y": 0,
+          "w": 300,
+          "h": 190,
+          "pivot": [
+            150,
+            0
+          ],
+          "angle": 1.5,
+          "duration": 5
+        },
+        {
+          "type": "sway",
+          "x": 440,
+          "y": 0,
+          "w": 120,
+          "h": 110,
+          "pivot": [
+            60,
+            0
+          ],
+          "angle": 2.5,
+          "duration": 4,
+          "phase": 1.5
+        },
+        {
+          "type": "dim",
+          "depth": 0.3,
+          "duration": 8
+        }
+      ],
       "actions": [],
       "transitions": {
         "enter": {
@@ -394,6 +534,30 @@
         {
           "id": "evenements",
           "type": "events"
+        }
+      ],
+      "ambience": [
+        {
+          "type": "sparkle",
+          "points": [
+            [
+              830,
+              205
+            ],
+            [
+              880,
+              215
+            ],
+            [
+              870,
+              130
+            ]
+          ]
+        },
+        {
+          "type": "dim",
+          "depth": 0.25,
+          "duration": 10
         }
       ],
       "actions": [],
@@ -442,6 +606,24 @@
         {
           "id": "evenements",
           "type": "events"
+        }
+      ],
+      "ambience": [
+        {
+          "type": "glow",
+          "x": 360,
+          "y": 70,
+          "r": 280,
+          "rhythm": "buzz",
+          "color": "rgba(255, 252, 235, 0.3)"
+        },
+        {
+          "type": "dust",
+          "x": 160,
+          "y": 40,
+          "w": 420,
+          "h": 380,
+          "count": 10
         }
       ],
       "actions": [],
@@ -594,6 +776,30 @@
         {
           "id": "evenements",
           "type": "events"
+        }
+      ],
+      "ambience": [
+        {
+          "type": "sparkle",
+          "points": [
+            [
+              1330,
+              280
+            ],
+            [
+              1200,
+              410
+            ],
+            [
+              1270,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "dim",
+          "depth": 0.25,
+          "duration": 12
         }
       ],
       "actions": [],
