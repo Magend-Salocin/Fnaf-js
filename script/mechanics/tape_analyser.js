@@ -5,12 +5,12 @@
  * VU-metres) etaient de simples decors figes. Ils sont maintenant alimentes
  * par le signal de la bande en cours de lecture.
  *
- * Le son du jeu passe par des balises <audio> : on les branche sur un
- * AudioContext via createMediaElementSource(). Attention, cet appel
- * detourne DEFINITIVEMENT la sortie de l'element vers le graphe — d'ou le
- * branchement systematique vers context.destination, sans quoi la cassette
- * deviendrait muette. Un element ne peut etre branche qu'une fois, d'ou le
- * cache attachedSources.
+ * Le moteur de sons (script/core/sounds.js) fait deja passer chaque son
+ * par l'AudioContext partage du jeu, les cassettes par un element <audio>
+ * branche au graphe. L'analyseur se branche en derivation sur le noeud de
+ * sortie du son (getSoundSourceNode) : il ne cree pas de seconde source sur
+ * l'element, ce que l'API interdit, et ne mene pas vers les haut-parleurs,
+ * le moteur s'en charge deja. Les mesures suivent donc le volume du mixer.
  */
 const TapeAnalyser = (() => {
 
@@ -30,8 +30,8 @@ const TapeAnalyser = (() => {
   let channelBins = null;
   let unavailable = false;
 
-  /** Sources deja creees, par element audio : l'API interdit d'en creer deux. */
-  const attachedSources = new Map();
+  /** Sons deja branches sur l'analyseur, par identifiant. */
+  const attachedSounds = new Set();
 
   /**
    * Construit le graphe audio au premier branchement.
@@ -41,19 +41,16 @@ const TapeAnalyser = (() => {
     if (audioContext) return true;
     if (unavailable) return false;
 
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) {
+    audioContext = typeof getAudioContext === "function" ? getAudioContext() : null;
+    if (!audioContext) {
       console.warn("[TapeAnalyser] Web Audio indisponible : les instruments resteront au repos.");
       unavailable = true;
       return false;
     }
 
-    audioContext = new AudioContextClass();
-
     spectrumAnalyser = audioContext.createAnalyser();
     spectrumAnalyser.fftSize = FFT_SIZE;
     spectrumAnalyser.smoothingTimeConstant = 0.75;
-    spectrumAnalyser.connect(audioContext.destination);
 
     // Les deux voies sont mesurees separement pour les VU-metres G et D.
     const splitter = audioContext.createChannelSplitter(2);
@@ -68,6 +65,7 @@ const TapeAnalyser = (() => {
     // mene nulle part n'est pas garanti d'etre alimente par le graphe.
     const silentSink = audioContext.createGain();
     silentSink.gain.value = 0;
+    spectrumAnalyser.connect(silentSink);
     leftAnalyser.connect(silentSink);
     rightAnalyser.connect(silentSink);
     silentSink.connect(audioContext.destination);
@@ -81,31 +79,31 @@ const TapeAnalyser = (() => {
   }
 
   /**
-   * Branche un element audio sur l'analyseur. A appeler au demarrage d'une
-   * lecture : l'AudioContext ne peut demarrer qu'a la suite d'une action du
-   * joueur, et inserer une cassette en est une.
-   * @param {HTMLAudioElement} audioElement - Element de la cassette jouee
+   * Branche un son du catalogue sur l'analyseur. A appeler au demarrage
+   * d'une lecture : l'AudioContext ne peut demarrer qu'a la suite d'une
+   * action du joueur, et inserer une cassette en est une.
+   * @param {string} soundId - Identifiant du son de la cassette jouee
    * @returns {boolean} Vrai si le signal est analysable
    */
-  function attach(audioElement) {
-    if (!audioElement || !ensureGraph()) return false;
+  function attach(soundId) {
+    if (!soundId || !ensureGraph()) return false;
 
-    if (audioContext.state === 'suspended') {
+    if (audioContext.state !== 'running') {
       audioContext.resume().catch(() => {});
     }
 
-    if (attachedSources.has(audioElement)) return true;
+    if (attachedSounds.has(soundId)) return true;
 
-    try {
-      const source = audioContext.createMediaElementSource(audioElement);
-      source.connect(spectrumAnalyser);
-      source.connect(audioContext._tapeSplitter);
-      attachedSources.set(audioElement, source);
-      return true;
-    } catch (err) {
-      console.warn("[TapeAnalyser] Branchement impossible, instruments au repos.", err);
+    const output = getSoundSourceNode(soundId);
+    if (!output) {
+      console.warn(`[TapeAnalyser] Son "${soundId}" introuvable, instruments au repos.`);
       return false;
     }
+
+    output.connect(spectrumAnalyser);
+    output.connect(audioContext._tapeSplitter);
+    attachedSounds.add(soundId);
+    return true;
   }
 
   /**

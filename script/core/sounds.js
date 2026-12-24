@@ -4,8 +4,318 @@
  * =============================================
  * Ce module gère la lecture, l'arrêt et le volume
  * de tous les effets sonores et musiques du jeu.
+ *
+ * Le catalogue vient de script/config/game_sounds.json (chargé par
+ * script/loaders/data.js dans `gameSounds`) : chaque entrée donne le chemin
+ * de son fichier, aucune balise <audio> n'est nécessaire dans index.html.
  */
 
+
+// ---------------------------------------------
+// 1. MOTEUR WEB AUDIO
+// ---------------------------------------------
+/**
+ * Tout le son du jeu passe par un seul AudioContext. Chaque son du catalogue
+ * a son GainNode, qui porte le volume final : c'est ce qui rend le mixer
+ * effectif sur iPhone, où HTMLAudioElement.volume est en lecture seule.
+ *
+ * Deux modes de lecture, choisis par le champ `stream` de game_sounds.json :
+ * - par défaut, le fichier est téléchargé et décodé en mémoire (AudioBuffer),
+ *   puis joué par un AudioBufferSourceNode : démarrage immédiat, boucles
+ *   programmées sur l'horloge audio ;
+ * - `stream: true` (appels, cassettes, musiques et bruitages longs) : lu par
+ *   un élément <audio> créé ici et branché au graphe par
+ *   createMediaElementSource. On évite ainsi de garder des minutes de son
+ *   décodé en mémoire, ce qu'un iPhone supporte mal.
+ *
+ * Electron et la version web utilisent le même moteur.
+ */
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+const _audioContext = AudioContextClass ? new AudioContextClass() : null;
+
+if (!_audioContext) {
+    console.error('[Sons] Web Audio indisponible : le jeu restera muet.');
+}
+
+// iOS 17 et plus : sans ce réglage, le bouton silencieux de l'iPhone coupe
+// le Web Audio, alors qu'il laissait passer les balises <audio>.
+if (navigator.audioSession) {
+    try { navigator.audioSession.type = 'playback'; } catch (error) { /* réglage facultatif */ }
+}
+
+/**
+ * Catégorie décodée seulement à sa première lecture. Ce sont les bruitages
+ * des événements cachés et du terminal : rares, nombreux, et inutiles en
+ * mémoire tant qu'ils n'ont pas servi. Leur première lecture part avec le
+ * délai du décodage.
+ */
+const LAZY_SOUND_CATEGORY = 'misc';
+
+/** Nombre de fichiers téléchargés et décodés en même temps au préchargement. */
+const PRELOAD_PARALLEL_JOBS = 3;
+
+/**
+ * iOS refuse play() sur un <audio> qui n'a jamais été lancé pendant un geste
+ * du joueur, même plus tard dans la partie. Les éléments des sons longs y
+ * sont donc lancés en muet puis arrêtés au premier toucher. Les autres
+ * navigateurs autorisent toute la page après un premier geste.
+ */
+const STREAM_UNLOCK_REQUIRED = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/** Événements qui comptent comme un geste du joueur pour les navigateurs. */
+const AUDIO_UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+
+/** Sons du catalogue indexés par identifiant. */
+const _soundsById = new Map();
+
+/** Décodages en cours ou terminés, par fichier : deux ids peuvent partager un fichier. */
+const _bufferCache = new Map();
+
+/**
+ * AudioContext partagé du jeu (l'analyseur des cassettes s'y branche).
+ * @returns {AudioContext|null}
+ */
+function getAudioContext() {
+    return _audioContext;
+}
+
+/**
+ * Nœud qui porte le signal d'un son après le mixer (son GainNode). Sert à
+ * brancher une mesure, comme les instruments du lecteur de cassettes, sans
+ * créer une seconde source sur l'élément audio, ce que l'API interdit.
+ * @param {string} id - Identifiant du son.
+ * @returns {GainNode|null}
+ */
+function getSoundSourceNode(id) {
+    return _soundsById.get(id)?.gainNode ?? null;
+}
+
+/**
+ * Vrai si le son existe dans le catalogue.
+ * @param {string} id - Identifiant du son.
+ * @returns {boolean}
+ */
+function hasSound(id) {
+    return _soundsById.has(id);
+}
+
+/**
+ * Durée d'un son en secondes, si elle est déjà connue (métadonnées lues pour
+ * un son long, fichier décodé pour les autres).
+ * @param {string} id - Identifiant du son.
+ * @returns {number} Durée, ou NaN si elle n'est pas encore connue.
+ */
+function getSoundDuration(id) {
+    const soundInfo = _soundsById.get(id);
+    if (soundInfo?.element) return soundInfo.element.duration;
+    return soundInfo?.buffer ? soundInfo.buffer.duration : NaN;
+}
+
+/**
+ * Reprend l'AudioContext s'il est suspendu. Les navigateurs le créent
+ * suspendu tant que le joueur n'a pas touché la page ; iOS le suspend aussi
+ * quand l'application passe en arrière-plan.
+ */
+function _resumeAudioContext() {
+    if (_audioContext && _audioContext.state !== 'running') {
+        _audioContext.resume().catch(() => {});
+    }
+}
+
+/**
+ * Premier geste du joueur, puis chacun des suivants : reprend le contexte,
+ * déverrouille les sons longs sur iOS et relance ceux qu'un refus de lecture
+ * a laissés à l'arrêt. Les sons courts n'ont rien à relancer : programmés sur
+ * un contexte suspendu, ils partent dès qu'il reprend.
+ */
+function _onUserGesture() {
+    _resumeAudioContext();
+
+    gameSounds.forEach(soundInfo => {
+        const element = soundInfo.element;
+        if (!element) return;
+
+        if (soundInfo.streamWanted && element.paused && !element.ended) {
+            element.play().catch(() => {});
+        } else if (STREAM_UNLOCK_REQUIRED) {
+            _unlockStreamElement(soundInfo);
+        }
+    });
+}
+
+/**
+ * Lance un élément audio en muet puis l'arrête, pendant un geste du joueur,
+ * pour qu'iOS accepte ensuite de le jouer hors geste.
+ * @param {{element: HTMLAudioElement, streamUnlocked?: boolean, streamUnlocking?: boolean, streamWanted?: boolean}} soundInfo
+ */
+function _unlockStreamElement(soundInfo) {
+    if (soundInfo.streamUnlocked || soundInfo.streamUnlocking || soundInfo.streamWanted) return;
+
+    const element = soundInfo.element;
+    soundInfo.streamUnlocking = true;
+    element.muted = true;
+
+    element.play()
+        .then(() => {
+            soundInfo.streamUnlocked = true;
+            if (!soundInfo.streamWanted) {
+                element.pause();
+                element.currentTime = 0;
+            }
+        })
+        .catch(() => {})
+        .finally(() => {
+            soundInfo.streamUnlocking = false;
+            element.muted = false;
+        });
+}
+
+/**
+ * Télécharge un fichier en mémoire. XMLHttpRequest plutôt que fetch() :
+ * fetch() ne lit pas les fichiers en file:// sous Electron, où un chargement
+ * réussi renvoie le statut 0.
+ * @param {string} src - Chemin du fichier.
+ * @returns {Promise<ArrayBuffer>}
+ */
+function _requestArrayBuffer(src) {
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', src, true);
+        xhr.responseType = 'arraybuffer';
+        xhr.onload = () => {
+            const loaded = xhr.status === 200
+                || (xhr.status === 0 && xhr.response && xhr.response.byteLength > 0);
+            if (loaded) resolve(xhr.response);
+            else reject(new Error(`statut ${xhr.status}`));
+        };
+        xhr.onerror = () => reject(new Error('requête impossible'));
+        xhr.send();
+    });
+}
+
+/**
+ * Décode un fichier audio. Forme à callbacks, la seule que connaissent les
+ * anciens Safari ; la promesse renvoyée par les navigateurs récents est
+ * neutralisée pour ne pas signaler deux fois une erreur.
+ * @param {ArrayBuffer} data
+ * @returns {Promise<AudioBuffer>}
+ */
+function _decodeAudio(data) {
+    return new Promise((resolve, reject) => {
+        const result = _audioContext.decodeAudioData(data, resolve, reject);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+    });
+}
+
+/**
+ * Charge et décode le fichier d'un son, une seule fois par fichier.
+ * @param {{src: string, buffer?: AudioBuffer|null}} soundInfo
+ * @returns {Promise<AudioBuffer|null>} null si le fichier est illisible.
+ */
+function _loadSoundBuffer(soundInfo) {
+    if (soundInfo.buffer) return Promise.resolve(soundInfo.buffer);
+
+    if (!_bufferCache.has(soundInfo.src)) {
+        const pending = _requestArrayBuffer(soundInfo.src)
+            .then(_decodeAudio)
+            .catch(error => {
+                console.error(`[Sons] Chargement impossible de "${soundInfo.src}" :`, error);
+                return null;
+            });
+        _bufferCache.set(soundInfo.src, pending);
+    }
+
+    return _bufferCache.get(soundInfo.src).then(buffer => {
+        soundInfo.buffer = buffer;
+        return buffer;
+    });
+}
+
+/**
+ * Appelle `start` avec le fichier décodé du son : tout de suite s'il est
+ * prêt, sinon à la fin du décodage, sauf si le son a été arrêté ou relancé
+ * entre-temps.
+ * @param {{playToken: number, buffer?: AudioBuffer|null}} soundInfo
+ * @param {(buffer: AudioBuffer) => void} start
+ */
+function _whenBufferReady(soundInfo, start) {
+    if (soundInfo.buffer) {
+        start(soundInfo.buffer);
+        return;
+    }
+
+    const token = soundInfo.playToken;
+    _loadSoundBuffer(soundInfo).then(buffer => {
+        if (buffer && soundInfo.playToken === token) start(buffer);
+    });
+}
+
+/**
+ * Arrête une source et la débranche. Une source déjà finie ne lève pas
+ * d'erreur utile : on l'ignore.
+ * @param {AudioBufferSourceNode} source
+ */
+function _stopSource(source) {
+    source.onended = null;
+    try { source.stop(); } catch (error) { /* déjà arrêtée */ }
+    source.disconnect();
+}
+
+/**
+ * Prépare un son du catalogue : son GainNode, et pour un son long son
+ * élément <audio> branché au graphe.
+ * @param {{id: string, src: string, stream?: boolean}} soundInfo
+ */
+function _setupSound(soundInfo) {
+    _soundsById.set(soundInfo.id, soundInfo);
+    soundInfo.playToken = 0;
+    if (!_audioContext) return;
+
+    soundInfo.gainNode = _audioContext.createGain();
+    soundInfo.gainNode.connect(_audioContext.destination);
+
+    if (!soundInfo.stream) return;
+
+    const element = new Audio();
+    element.preload = 'metadata';
+    element.src = soundInfo.src;
+    // Un son long qui finit seul ne doit pas être relancé au toucher suivant.
+    element.addEventListener('ended', () => { soundInfo.streamWanted = false; });
+
+    soundInfo.element = element;
+    soundInfo.mediaSource = _audioContext.createMediaElementSource(element);
+    soundInfo.mediaSource.connect(soundInfo.gainNode);
+}
+
+/**
+ * Télécharge et décode à l'avance les sons courts, quelques-uns à la fois
+ * pour ne pas bloquer le chargement de la page sur mobile. Les sons longs se
+ * lisent en continu et les bruitages rares attendent leur première lecture.
+ */
+function _preloadSoundBuffers() {
+    if (!_audioContext) return;
+
+    const queue = gameSounds.filter(soundInfo => !soundInfo.stream && soundInfo.category !== LAZY_SOUND_CATEGORY);
+    let next = 0;
+    const loadNext = () => {
+        if (next >= queue.length) return null;
+        return _loadSoundBuffer(queue[next++]).then(loadNext);
+    };
+
+    for (let i = 0; i < PRELOAD_PARALLEL_JOBS; i++) loadNext();
+}
+
+/** Prépare tout le catalogue et branche le déverrouillage au premier geste. */
+function _initSoundEngine() {
+    gameSounds.forEach(_setupSound);
+    _preloadSoundBuffers();
+
+    AUDIO_UNLOCK_EVENTS.forEach(type => document.addEventListener(type, _onUserGesture, true));
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) _resumeAudioContext();
+    });
+}
 
 
 // ---------------------------------------------
@@ -168,7 +478,7 @@ function getFinalSoundVolume(soundInfo) {
  * @param {number} gain - Gain entre 0.0 et 1.0.
  */
 function setSoundDynamicGain(id, gain) {
-    const soundInfo = gameSounds.find(s => s.id === id);
+    const soundInfo = _soundsById.get(id);
     if (!soundInfo) {
         console.warn(`Gain dynamique : son "${id}" introuvable.`);
         return;
@@ -186,7 +496,7 @@ function setSoundDynamicGain(id, gain) {
  * @param {number} level - Niveau visé, dans l'échelle des mixVolume.
  */
 function setSoundTargetLevel(id, level) {
-    const soundInfo = gameSounds.find(s => s.id === id);
+    const soundInfo = _soundsById.get(id);
     if (!soundInfo) {
         console.warn(`Niveau visé : son "${id}" introuvable.`);
         return;
@@ -197,18 +507,17 @@ function setSoundTargetLevel(id, level) {
 }
 
 /**
- * Applique le volume calculé aux éléments audio d'un son. Une boucle en
- * fondu enchaîné en utilise deux, chacun avec son propre coefficient.
- * @param {{element?: HTMLAudioElement, loopPlayer?: {voices: HTMLAudioElement[]}}} soundInfo
+ * Applique le volume calculé au GainNode d'un son. Les fondus croisés des
+ * boucles ont leurs propres nœuds, en amont : les deux se multiplient.
+ * @param {{gainNode?: GainNode}} soundInfo
  */
 function _applySoundVolume(soundInfo) {
-    const volume = getFinalSoundVolume(soundInfo);
-    const elements = soundInfo?.loopPlayer ? soundInfo.loopPlayer.voices : [soundInfo?.element];
+    if (!soundInfo?.gainNode) return;
 
-    elements.forEach(element => {
-        if (!element) return;
-        element.volume = Math.max(0, Math.min(1, volume * (element.crossfadeGain ?? 1)));
-    });
+    const gain = soundInfo.gainNode.gain;
+    const now = _audioContext.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(getFinalSoundVolume(soundInfo), now);
 }
 
 /**
@@ -357,17 +666,17 @@ function _syncMixerUI() {
 
 /**
  * Applique le volume global et l'égaliseur individuel à un élément audio.
+ * Un élément du catalogue passe par son GainNode ; un élément étranger au
+ * catalogue ne reçoit que le volume global (sans effet sur iPhone).
  * @param {HTMLAudioElement} audioElement - Élément audio à configurer.
  */
 function applyGlobalVolume(audioElement) {
     if (!audioElement) return;
 
-    // Trouve le son dans gameSounds pour récupérer son mixVolume
     const soundInfo = gameSounds.find(s => s.element === audioElement);
     if (soundInfo) {
-        audioElement.volume = getFinalSoundVolume(soundInfo);
+        _applySoundVolume(soundInfo);
     } else {
-        // Par défaut, applique seulement le globalVolume
         audioElement.volume = globalVolume;
     }
 }
@@ -376,13 +685,14 @@ function applyGlobalVolume(audioElement) {
 // 3. FONCTIONS DE LECTURE ET D'ARRÊT PAR ID
 // ---------------------------------------------
 /**
- * Trouve un son par son identifiant.
+ * Élément audio d'un son long (`stream: true`), pour suivre sa lecture
+ * (currentTime, duration, événements ended et timeupdate).
  * @param {string} id - Identifiant du son.
- * @returns {HTMLAudioElement|undefined} - Élément audio ou undefined.
+ * @returns {HTMLAudioElement|undefined} - Élément audio, ou undefined pour un
+ *   son inconnu ou un son court, qui n'a pas d'élément.
  */
 function getSoundById(id) {
-    const sound = gameSounds.find(s => s.id === id);
-    return sound ? sound.element : undefined;
+    return _soundsById.get(id)?.element;
 }
 
 /**
@@ -391,156 +701,139 @@ function getSoundById(id) {
  */
 const LOOP_CROSSFADE_SECONDS = 1.5;
 
-/** Période de surveillance des boucles en fondu, en millisecondes. */
-const LOOP_WATCH_INTERVAL_MS = 100;
-
-/** Boucles en cours, indexées par identifiant de son. */
-const _loopPlayers = new Map();
-
-/** Timer partagé par toutes les boucles ; null quand il n'y en a aucune. */
-let _loopWatchTimer = null;
-
 /**
  * Joue un son en boucle par son identifiant.
  *
- * La boucle native de <audio> redémarre le fichier net : on entend la fin
- * s'arrêter puis le début repartir, d'autant plus que les ambiances longues
- * du jeu se terminent par un fondu vers le silence. On fait donc jouer deux
- * copies du son en alternance, la suivante démarrant avant que la précédente
- * ne se termine, avec un fondu croisé entre les deux.
+ * Une boucle qui redémarre le fichier net fait entendre la fin s'arrêter
+ * puis le début repartir, d'autant plus que les ambiances longues du jeu se
+ * terminent par un fondu vers le silence. On fait donc jouer le son en
+ * passages successifs, chacun démarrant avant la fin du précédent, avec un
+ * fondu croisé entre les deux. Tout est programmé sur l'horloge de
+ * l'AudioContext, à l'échantillon près.
+ *
+ * Un son long (`stream: true`) boucle par son élément <audio>, sans fondu :
+ * réserver ce mode aux musiques dont la jointure ne s'entend pas.
  * @param {string} id - Identifiant du son.
  */
 function playSoundLoop(id) {
-    const soundInfo = gameSounds.find(s => s.id === id);
-    if (!soundInfo?.element) {
+    const soundInfo = _soundsById.get(id);
+    if (!soundInfo) {
         console.error(`Erreur : son avec l'id "${id}" non trouvé.`);
         return;
     }
 
     // Arrête le son s'il est déjà en cours
     stopSound(id);
-
-    // La seconde voix est un clone du même élément : même source, donc même
-    // fichier déjà en cache, et aucune balise à ajouter dans index.html. On
-    // la garde d'une boucle à l'autre, les sons courts comme la lumière de
-    // porte étant relancés très souvent.
-    if (!soundInfo.secondVoice) {
-        soundInfo.secondVoice = soundInfo.element.cloneNode();
-    }
-
-    const voices = [soundInfo.element, soundInfo.secondVoice];
-
-    voices.forEach(voice => {
-        voice.loop = false;
-        voice.crossfadeGain = 0;
-    });
-
-    soundInfo.loopPlayer = { voices, current: 0, fadingIn: null };
-    _loopPlayers.set(id, soundInfo);
-
-    _startLoopVoice(soundInfo, 0, 1);
+    if (!_audioContext) return;
     _applySoundVolume(soundInfo);
 
-    if (!_loopWatchTimer) {
-        _loopWatchTimer = setInterval(_updateLoopPlayers, LOOP_WATCH_INTERVAL_MS);
+    if (soundInfo.element) {
+        _playStream(soundInfo, true);
+        return;
     }
+
+    _whenBufferReady(soundInfo, buffer => _startLoopPlayer(soundInfo, buffer));
 }
 
 /**
- * Démarre une des deux voix d'une boucle depuis le début.
- * @param {{loopPlayer: {voices: HTMLAudioElement[]}}} soundInfo
- * @param {number} index - Voix à démarrer (0 ou 1).
- * @param {number} gain - Coefficient de fondu initial (0 pour entrer en fondu).
+ * Démarre une boucle en fondu croisé : le premier passage tout de suite, le
+ * suivant déjà programmé pour entrer pendant la fin du premier.
+ * @param {object} soundInfo
+ * @param {AudioBuffer} buffer
  */
-function _startLoopVoice(soundInfo, index, gain) {
-    const voice = soundInfo.loopPlayer.voices[index];
+function _startLoopPlayer(soundInfo, buffer) {
+    const crossfade = Math.min(LOOP_CROSSFADE_SECONDS, buffer.duration / 4);
+    const player = {
+        buffer,
+        crossfade,
+        period: buffer.duration - crossfade,
+        nextStart: _audioContext.currentTime,
+        voices: new Set()
+    };
 
-    voice.currentTime = 0;
-    voice.crossfadeGain = gain;
-    voice.play().catch(error => {
-        console.error("Erreur de lecture en boucle :", error);
-    });
+    soundInfo.loopPlayer = player;
+    _scheduleLoopPass(soundInfo, player, false);
+    _scheduleLoopPass(soundInfo, player, true);
 }
 
 /**
- * Durée du fondu applicable à une voix, bornée au quart de sa durée pour les
- * sons courts.
- * @param {HTMLAudioElement} voice
- * @returns {number} Durée en secondes, 0 si la durée du son est inconnue.
+ * Programme le passage suivant d'une boucle à `player.nextStart`. Il entre
+ * en fondu (sauf le tout premier) et sort en fondu pendant le recouvrement
+ * avec le passage d'après. À sa fin, il programme un nouveau passage : il y
+ * en a ainsi toujours un d'avance, avec au moins la moitié de la durée du son
+ * de marge, sans minuterie.
+ * @param {object} soundInfo
+ * @param {{buffer: AudioBuffer, crossfade: number, period: number, nextStart: number, voices: Set}} player
+ * @param {boolean} fadeIn - Faux pour le premier passage, qui part à plein niveau.
  */
-function _getCrossfadeDuration(voice) {
-    if (!Number.isFinite(voice.duration) || voice.duration <= 0) return 0;
-    return Math.min(LOOP_CROSSFADE_SECONDS, voice.duration / 4);
-}
+function _scheduleLoopPass(soundInfo, player, fadeIn) {
+    const { buffer, crossfade } = player;
+    const start = player.nextStart;
+    const end = start + buffer.duration;
+    player.nextStart = start + player.period;
 
-/**
- * Fait avancer toutes les boucles : lance la voix suivante à l'approche de la
- * fin, puis répartit le volume entre les deux pendant le recouvrement.
- */
-function _updateLoopPlayers() {
-    _loopPlayers.forEach(soundInfo => {
-        const player = soundInfo.loopPlayer;
-        if (!player) return;
+    const gain = _audioContext.createGain();
+    gain.gain.setValueAtTime(fadeIn ? 0 : 1, start);
+    if (fadeIn) gain.gain.linearRampToValueAtTime(1, start + crossfade);
+    gain.gain.setValueAtTime(1, end - crossfade);
+    gain.gain.linearRampToValueAtTime(0, end);
+    gain.connect(soundInfo.gainNode);
 
-        const outgoing = player.voices[player.current];
-        const crossfade = _getCrossfadeDuration(outgoing);
+    const source = _audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain);
 
-        // Filet de sécurité : si la voix s'est tue sans qu'un fondu ait pu
-        // démarrer, parce que sa durée n'était pas encore connue, on relance
-        // plutôt que de laisser la boucle s'éteindre.
-        if (player.fadingIn === null && outgoing.ended) {
-            _startLoopVoice(soundInfo, player.current, 1);
-            _applySoundVolume(soundInfo);
-            return;
-        }
+    const voice = { source, gain };
+    player.voices.add(voice);
 
-        if (crossfade === 0) return;
+    source.onended = () => {
+        player.voices.delete(voice);
+        gain.disconnect();
+        if (soundInfo.loopPlayer === player) _scheduleLoopPass(soundInfo, player, true);
+    };
 
-        if (player.fadingIn === null && outgoing.duration - outgoing.currentTime <= crossfade) {
-            player.fadingIn = 1 - player.current;
-            _startLoopVoice(soundInfo, player.fadingIn, 0);
-        }
-
-        if (player.fadingIn !== null) {
-            const incoming = player.voices[player.fadingIn];
-            const progress = Math.min(1, incoming.currentTime / crossfade);
-
-            incoming.crossfadeGain = progress;
-            outgoing.crossfadeGain = 1 - progress;
-
-            if (progress >= 1) {
-                outgoing.pause();
-                outgoing.currentTime = 0;
-                outgoing.crossfadeGain = 0;
-                player.current = player.fadingIn;
-                player.fadingIn = null;
-            }
-        }
-
-        _applySoundVolume(soundInfo);
-    });
+    source.start(start);
 }
 
 /**
  * Arrête et oublie la boucle d'un son, s'il en a une.
- * @param {{loopPlayer?: {voices: HTMLAudioElement[]}}} soundInfo
+ * @param {{loopPlayer?: {voices: Set}}} soundInfo
  */
 function _stopLoopPlayer(soundInfo) {
-    if (!soundInfo?.loopPlayer) return;
-
-    soundInfo.loopPlayer.voices.forEach(voice => {
-        voice.pause();
-        voice.currentTime = 0;
-        voice.crossfadeGain = 1;
-    });
+    const player = soundInfo?.loopPlayer;
+    if (!player) return;
 
     soundInfo.loopPlayer = null;
-    _loopPlayers.delete(soundInfo.id);
+    player.voices.forEach(({ source, gain }) => {
+        _stopSource(source);
+        gain.disconnect();
+    });
+    player.voices.clear();
+}
 
-    if (_loopPlayers.size === 0 && _loopWatchTimer) {
-        clearInterval(_loopWatchTimer);
-        _loopWatchTimer = null;
-    }
+/**
+ * Lance l'élément <audio> d'un son long depuis le début.
+ * @param {{id: string, element: HTMLAudioElement, streamWanted?: boolean}} soundInfo
+ * @param {boolean} loop
+ */
+function _playStream(soundInfo, loop) {
+    const element = soundInfo.element;
+
+    element.loop = loop;
+    element.currentTime = 0;
+    element.muted = false;
+    soundInfo.streamWanted = true;
+
+    element.play().catch(error => {
+        // Arrêté avant d'avoir démarré : rien d'anormal.
+        if (error.name === 'AbortError') return;
+        // Lecture refusée hors geste du joueur : _onUserGesture la relancera.
+        if (error.name === 'NotAllowedError') {
+            console.warn(`[Sons] "${soundInfo.id}" attend un toucher pour démarrer.`);
+            return;
+        }
+        console.error("Erreur de lecture :", error, "(son id:", soundInfo.id, ")");
+    });
 }
 
 /**
@@ -550,31 +843,41 @@ function _stopLoopPlayer(soundInfo) {
  */
 function playFoxySound(soundId, message) {
     console.log(`[Foxy] ${message}`);
-    playSound(soundId); 
+    playSound(soundId);
 }
-    
+
 /**
- * Joue un son une seule fois.
+ * Joue un son une seule fois. Si l'AudioContext attend encore le premier
+ * geste du joueur, le son part dès qu'il reprend.
  * @param {string} id - Identifiant du son.
  */
 function playSound(id) {
-
-    const audioElement = getSoundById(id);
-
-    if (!audioElement) {
+    const soundInfo = _soundsById.get(id);
+    if (!soundInfo) {
         console.error(`Erreur : son avec l'id "${id}" non trouvé.`);
         return;
     }
 
     // Arrête le son s'il est déjà en cours
     stopSound(id);
+    if (!_audioContext) return;
+    _applySoundVolume(soundInfo);
 
-    audioElement.loop = false;
-    audioElement.currentTime = 0;
-    applyGlobalVolume(audioElement);
+    if (soundInfo.element) {
+        _playStream(soundInfo, false);
+        return;
+    }
 
-    audioElement.play().catch(error => {
-        console.error("Erreur de lecture :", error ,"(son id:", id, ")");
+    _whenBufferReady(soundInfo, buffer => {
+        const source = _audioContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(soundInfo.gainNode);
+        source.onended = () => {
+            if (soundInfo.oneShot === source) soundInfo.oneShot = null;
+            source.disconnect();
+        };
+        soundInfo.oneShot = source;
+        source.start();
     });
 }
 
@@ -583,23 +886,30 @@ function playSound(id) {
  * @param {string} id - Identifiant du son.
  */
 function stopSound(id) {
-    const soundInfo = gameSounds.find(s => s.id === id);
-    if (!soundInfo?.element) return;
+    const soundInfo = _soundsById.get(id);
+    if (!soundInfo) return;
 
+    // Annule une lecture qui attendrait la fin d'un décodage.
+    soundInfo.playToken++;
     _stopLoopPlayer(soundInfo);
 
-    soundInfo.element.pause();
-    soundInfo.element.currentTime = 0;
+    if (soundInfo.oneShot) {
+        _stopSource(soundInfo.oneShot);
+        soundInfo.oneShot = null;
+    }
+
+    if (soundInfo.element) {
+        soundInfo.streamWanted = false;
+        soundInfo.element.pause();
+        soundInfo.element.currentTime = 0;
+    }
 }
 
 /**
  * Arrête tous les sons en cours de lecture.
  */
 function stopAllSounds() {
-    gameSounds.forEach(soundInfo => {
-        //console.log(`Arrêt du son (id: ${soundInfo.id}):`, soundInfo.element.src);
-        stopSound(soundInfo.id);
-    });
+    gameSounds.forEach(soundInfo => stopSound(soundInfo.id));
     console.log("Tous les sons ont été arrêtés.");
 }
 
@@ -776,3 +1086,6 @@ function startMenuSounds() {
     }
 }
 
+
+
+_initSoundEngine();

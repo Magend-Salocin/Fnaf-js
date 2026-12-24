@@ -255,7 +255,7 @@ const TapeScene = (() => {
       audioElement.addEventListener("timeupdate", onPlaybackTimeUpdate);
     }
 
-    if (audioElement) TapeAnalyser.attach(audioElement);
+    TapeAnalyser.attach(currentTape.soundId);
 
     playSound(currentTape.soundId);
     setState(STATE.PLAYING);

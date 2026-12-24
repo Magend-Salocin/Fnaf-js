@@ -9,10 +9,11 @@ const cameras = buildCamerasFromConfig(ROOMS);
 // 1. TABLEAU CENTRALISÉ DES SONS AVEC IDENTIFIANTS
 // ---------------------------------------------
 /**
- * Charge game_sounds.json de facon SYNCHRONE et resout chaque
- * `selector` CSS vers son element DOM. Pour ajouter/modifier un son,
- * edite le JSON — pas ce fichier.
- * @type {Array<{id: string, element: HTMLAudioElement, category: string, description: string, mixVolume: number}>}
+ * Charge game_sounds.json de facon SYNCHRONE. Chaque entree donne le
+ * chemin de son fichier (`src`) : aucune balise <audio> n'est necessaire,
+ * le moteur de script/core/sounds.js prepare la lecture lui-meme. Pour
+ * ajouter/modifier un son, edite le JSON, pas ce fichier.
+ * @type {Array<{id: string, src: string, stream?: boolean, category: string, description: string, mixVolume: number}>}
  */
 function loadGameSoundsSync() {
   try {
@@ -24,11 +25,7 @@ function loadGameSoundsSync() {
       console.error(`[Data] game_sounds.json : statut HTTP ${xhr.status}`);
       return [];
     }
-    const entries = JSON.parse(xhr.responseText);
-    return entries.map(({ selector, ...entry }) => ({
-      ...entry,
-      element: document.querySelector(selector)
-    }));
+    return JSON.parse(xhr.responseText);
   } catch (err) {
     console.error("[Data] Impossible de charger game_sounds.json", err);
     return [];

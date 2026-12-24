@@ -124,6 +124,16 @@
     });
   }
 
+  // 7ter. Fichier du son. Le moteur lit `src` directement : sans lui, le son
+  //       reste muet sans autre signe.
+  if (typeof gameSounds !== 'undefined') {
+    gameSounds.forEach(s => {
+      if (typeof s.src !== 'string' || !s.src) {
+        report(`Catalogue audio : "${s.id}" n'a pas de chemin de fichier (src).`);
+      }
+    });
+  }
+
   // 8. Sons référencés par les événements aléatoires présents dans le
   //    catalogue audio.
   if (typeof RANDOM_EVENTS_RAW !== 'undefined' && typeof gameSounds !== 'undefined') {

@@ -150,13 +150,13 @@ class Night {
      * fichier joué si elle est connue, sinon la durée de référence de la
      * nuit (calée sur les appels anglais, les plus longs).
      *
-     * @param {HTMLAudioElement|undefined} audioElement
+     * @param {number} durationSeconds - Durée du fichier, NaN si inconnue.
      * @returns {number}
      */
-    getPhoneCallDuration(audioElement) {
+    getPhoneCallDuration(durationSeconds) {
 
-        if (audioElement && Number.isFinite(audioElement.duration)) {
-            return audioElement.duration * 1000;
+        if (Number.isFinite(durationSeconds)) {
+            return durationSeconds * 1000;
         }
 
         switch (this.nightNumber) {
@@ -176,18 +176,18 @@ class Night {
 
         // Mémorisé pour que stopPhoneCall() coupe le bon fichier.
         this.phoneCallSoundId = this.getPhoneCallSoundId();
-        const audioElement = getSoundById(this.phoneCallSoundId);
+        const soundExists = hasSound(this.phoneCallSoundId);
 
         this.phoneCallActive = true;
 
-        if (audioElement) {
+        if (soundExists) {
             playSound(this.phoneCallSoundId);
         }
 
         clearTimeout(this.phoneCallTimeoutId);
         this.phoneCallTimeoutId = setTimeout(() => {
           this.finishPhoneCall();
-        }, this.getPhoneCallDuration(audioElement));
+        }, this.getPhoneCallDuration(soundExists ? getSoundDuration(this.phoneCallSoundId) : NaN));
     }
 
     /**
@@ -199,7 +199,7 @@ class Night {
         return;
       }
 
-      if (getSoundById(this.phoneCallSoundId)) {
+      if (hasSound(this.phoneCallSoundId)) {
           stopSound(this.phoneCallSoundId);
       }
 

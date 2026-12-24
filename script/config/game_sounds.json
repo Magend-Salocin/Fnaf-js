@@ -1,784 +1,824 @@
 [
   {
     "id": "menu_start",
-    "selector": ".menu-start",
+    "src": "audio/darkness_music.wav",
     "category": "ambiance",
     "description": "Musique du menu principal (darkness_music)",
     "mixVolume": 0.7
   },
   {
     "id": "ambience1",
-    "selector": ".ambience1",
+    "src": "audio/EerieAmbienceLargeSca_MV005.wav",
     "category": "ambiance",
     "description": "Ambiance alternative",
     "mixVolume": 1
   },
   {
     "id": "ambience2",
-    "selector": ".ambience2",
+    "src": "audio/ambience2.wav",
+    "stream": true,
     "category": "ambiance",
     "description": "Ambiance générale",
     "mixVolume": 0.9
   },
   {
     "id": "buzz_fan",
-    "selector": ".Buzz-fan",
+    "src": "audio/Buzz_Fan_Florescent2.wav",
     "category": "ambiance",
     "description": "Bruit du ventilateur (volume modulé entre 0.10 et 0.15)",
     "mixVolume": 0.15
   },
   {
     "id": "circus",
-    "selector": ".circus",
+    "src": "audio/circus.wav",
     "category": "ambiance",
     "description": "Musique de cirque",
     "mixVolume": 0.65
   },
   {
     "id": "pirate_song",
-    "selector": ".pirate-song",
+    "src": "audio/pirate song2.wav",
     "category": "ambiance",
     "description": "Chanson pirate",
     "mixVolume": 0.50
   },
   {
     "id": "cold_presc",
-    "selector": ".cold-presc",
+    "src": "audio/ColdPresc B.wav",
     "category": "ambiance",
     "description": "Ambiance de fond de la nuit, sous le ventilateur",
     "mixVolume": 0.65
   },
   {
     "id": "menu_start2",
-    "selector": ".menu-start2",
+    "src": "audio/Five Nights at Freddys In Real Time Main Theme.wav",
+    "stream": true,
     "category": "ambiance",
     "description": "Musique du menu principal 2",
     "mixVolume": 0.5
   },
   {
     "id": "camera_toggle",
-    "selector": ".camera-toggle",
+    "src": "audio/CAMERA_VIDEO_LOA_60105303.wav",
     "category": "camera",
     "description": "Son de bascule des caméras",
     "mixVolume": 0.55
   },
   {
     "id": "camera_put_down",
-    "selector": ".camera-put-down",
+    "src": "audio/put down.wav",
     "category": "camera",
     "description": "Son de dépôt des caméras",
     "mixVolume": 0.5
   },
   {
     "id": "camera_cycle",
-    "selector": ".camera-cycle",
+    "src": "audio/blip3.wav",
     "category": "camera",
     "description": "Son de cycle des caméras",
     "mixVolume": 0.45
   },
   {
     "id": "camera_static",
-    "selector": ".camera-static",
+    "src": "audio/COMPUTER_DIGITAL_L2076505.wav",
     "category": "camera",
     "description": "Son statique des caméras",
     "mixVolume": 0.25
   },
   {
     "id": "light_on",
-    "selector": ".light-on",
+    "src": "audio/BallastHumMedium2.wav",
     "category": "door",
     "description": "Allumage de la lumière",
     "mixVolume": 0.2
   },
   {
     "id": "door_sound",
-    "selector": ".door-sound",
+    "src": "audio/SFXBible_12478.wav",
     "category": "door",
     "description": "Ouverture/fermeture de porte",
     "mixVolume": 1.2
   },
   {
     "id": "door_light_disabled",
-    "selector": ".door-light-disabled",
+    "src": "audio/error.wav",
     "category": "door",
     "description": "Erreur de porte",
     "mixVolume": 0.55
   },
   {
     "id": "door_pounding",
-    "selector": ".door-pounding",
+    "src": "audio/DOOR_POUNDING_ME_D0291401.wav",
     "category": "door",
     "description": "Coup sur la porte",
     "mixVolume": 0.9
   },
   {
     "id": "win_sound",
-    "selector": ".win-sound",
+    "src": "audio/chimes 2.wav",
     "category": "victory",
     "description": "Son de victoire",
     "mixVolume": 0.8
   },
   {
     "id": "win_cheer",
-    "selector": ".win-cheer",
+    "src": "audio/CROWD_SMALL_CHIL_EC049202.wav",
     "category": "victory",
     "description": "Applaudissements",
     "mixVolume": 0.7
   },
   {
     "id": "power_out",
-    "selector": ".powerout-sound",
+    "src": "audio/powerdown.wav",
     "category": "gameover",
     "description": "Coupure de courant",
     "mixVolume": 0.7
   },
   {
     "id": "power_jingle",
-    "selector": ".powerout-jingle",
+    "src": "audio/music box.wav",
+    "stream": true,
     "category": "gameover",
     "description": "Jingle de Freddy",
     "mixVolume": 0.75
   },
   {
     "id": "scare_1",
-    "selector": ".scare-1",
+    "src": "audio/XSCREAM.wav",
     "category": "gameover",
     "description": "Jump scare 1",
     "mixVolume": 1
   },
   {
     "id": "scare_2",
-    "selector": ".scare-2",
+    "src": "audio/XSCREAM2.wav",
     "category": "gameover",
     "description": "Jump scare 2",
     "mixVolume": 0.95
   },
   {
     "id": "window_scare",
-    "selector": ".window-scare",
+    "src": "audio/windowscare.wav",
     "category": "gameover",
     "description": "Jump scare de la fenêtre",
     "mixVolume": 1.4
   },
   {
     "id": "gameover_static",
-    "selector": ".gameover-static",
+    "src": "audio/static.wav",
     "category": "gameover",
     "description": "Son statique de game over",
     "mixVolume": 0.5
   },
   {
     "id": "gameover_static2",
-    "selector": ".gameover-static2",
+    "src": "audio/static2.wav",
     "category": "gameover",
     "description": "Son statique alternatif",
     "mixVolume": 0.7
   },
   {
     "id": "kitchen_b",
-    "selector": ".kitchen-b",
+    "src": "audio/OVEN-DRA_1_GEN-HDF18119.wav",
     "category": "kitchen",
     "description": "Son de cuisine 1",
     "mixVolume": 0.4
   },
   {
     "id": "kitchen_c",
-    "selector": ".kitchen-c",
+    "src": "audio/OVEN-DRA_2_GEN-HDF18120.wav",
     "category": "kitchen",
     "description": "Son de cuisine 2",
     "mixVolume": 0.4
   },
   {
     "id": "kitchen_f",
-    "selector": ".kitchen-f",
+    "src": "audio/OVEN-DRA_7_GEN-HDF18121.wav",
     "category": "kitchen",
     "description": "Son de cuisine 3",
     "mixVolume": 0.4
   },
   {
     "id": "kitchen_drawer",
-    "selector": ".kitchen-drawer",
+    "src": "audio/OVEN-DRAWE_GEN-HDF18122.wav",
     "category": "kitchen",
     "description": "Son de tiroir",
     "mixVolume": 0.4
   },
   {
     "id": "move_sound",
-    "selector": ".move-sound",
+    "src": "audio/deep steps.wav",
     "category": "movement",
     "description": "Pas normaux",
     "mixVolume": 0.5
   },
   {
     "id": "run_fast",
-    "selector": ".run-fast",
+    "src": "audio/running fast3.wav",
     "category": "movement",
     "description": "Pas de course de Freddy (running fast3), non branché",
     "mixVolume": 0.5
   },
   {
     "id": "foxy-curtain-open",
-    "selector": ".foxy-curtain-open",
+    "src": "audio/DOOR_POUNDING_ME_D0291401.wav",
     "category": "movement",
     "description": "Rideau de Pirate Cove qui s'ouvre",
     "mixVolume": 1
   },
   {
     "id": "foxy-running",
-    "selector": ".foxy-running",
+    "src": "audio/run.wav",
     "category": "movement",
     "description": "Foxy court dans le couloir",
     "mixVolume": 0.8
   },
   {
     "id": "foxy-blocked",
-    "selector": ".foxy-blocked",
+    "src": "audio/knock2.wav",
     "category": "movement",
     "description": "Foxy bloqué par la porte",
     "mixVolume": 1.2
   },
   {
     "id": "foxy-attack",
-    "selector": ".foxy-attack",
+    "src": "audio/XSCREAM.wav",
     "category": "movement",
     "description": "Foxy attrape le joueur",
     "mixVolume": 1
   },
   {
     "id": "tape_frt_01",
-    "selector": ".tape-frt-01",
+    "src": "ressources/voix/sorties/tape_frt_01.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette FRT-01 — Protocole de fermeture Pirate Cove",
     "mixVolume": 1
   },
   {
     "id": "tape_frt_02",
-    "selector": ".tape-frt-02",
+    "src": "ressources/voix/sorties/tape_frt_02.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette FRT-02 — Jouets sortis pendant la nuit",
     "mixVolume": 1
   },
   {
     "id": "tape_frt_03",
-    "selector": ".tape-frt-03",
+    "src": "ressources/voix/sorties/tape_frt_03.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette FRT-03 — Bande endommagée, rire d'enfant",
     "mixVolume": 1
   },
   {
     "id": "tape_gab_01",
-    "selector": ".tape-gab-01",
+    "src": "ressources/voix/sorties/tape_gab_01.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette GAB-01 — Préparation des anniversaires privés",
     "mixVolume": 1
   },
   {
     "id": "tape_gab_02",
-    "selector": ".tape-gab-02",
+    "src": "ressources/voix/sorties/tape_gab_02.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette GAB-02 — Consignes d'animation, Freddy",
     "mixVolume": 1
   },
   {
     "id": "tape_gab_03",
-    "selector": ".tape-gab-03",
+    "src": "ressources/voix/sorties/tape_gab_03.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette GAB-03 — Procédure de fermeture, anniversaire",
     "mixVolume": 1
   },
   {
     "id": "tape_jer_01",
-    "selector": ".tape-jer-01",
+    "src": "ressources/voix/sorties/tape_jer_01.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette JER-01 — Installation du concours de dessin",
     "mixVolume": 1
   },
   {
     "id": "tape_jer_02",
-    "selector": ".tape-jer-02",
+    "src": "ressources/voix/sorties/tape_jer_02.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette JER-02 — Rappel de rangement, équipe de nuit",
     "mixVolume": 1
   },
   {
     "id": "tape_jer_03",
-    "selector": ".tape-jer-03",
+    "src": "ressources/voix/sorties/tape_jer_03.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette JER-03 — Dessins réapparus au matin",
     "mixVolume": 1
   },
   {
     "id": "tape_sus_01",
-    "selector": ".tape-sus-01",
+    "src": "ressources/voix/sorties/tape_sus_01.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette SUS-01 — Protocole de fermeture, cuisines",
     "mixVolume": 1
   },
   {
     "id": "tape_sus_02",
-    "selector": ".tape-sus-02",
+    "src": "ressources/voix/sorties/tape_sus_02.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette SUS-02 — Gamelle déplacée durant la nuit",
     "mixVolume": 1
   },
   {
     "id": "tape_sus_03",
-    "selector": ".tape-sus-03",
+    "src": "ressources/voix/sorties/tape_sus_03.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette SUS-03 — Enregistrement non autorisé",
     "mixVolume": 1
   },
   {
     "id": "tape_erreur_01",
-    "selector": ".tape-erreur-01",
+    "src": "ressources/voix/sorties/tape_erreur_01.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette secrète CAS-01 — Fréquence non identifiée",
     "mixVolume": 1
   },
   {
     "id": "tape_erreur_02",
-    "selector": ".tape-erreur-02",
+    "src": "ressources/voix/sorties/tape_erreur_02.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette secrète CAS-02 — Une voix d'enfant demande de l'aide",
     "mixVolume": 1
   },
   {
     "id": "tape_erreur_03",
-    "selector": ".tape-erreur-03",
+    "src": "ressources/voix/sorties/tape_erreur_03.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette secrète CAS-03 — Dialogue impossible entre deux voix",
     "mixVolume": 1
   },
   {
     "id": "tape_erreur_04",
-    "selector": ".tape-erreur-04",
+    "src": "ressources/voix/sorties/tape_erreur_04.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette secrète CAS-04 — Recherche d'un dossier victime manquant",
     "mixVolume": 1
   },
   {
     "id": "tape_erreur_05",
-    "selector": ".tape-erreur-05",
+    "src": "ressources/voix/sorties/tape_erreur_05.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette secrète CAS-05 — Analyse des profils émotionnels, anomalie détectée",
     "mixVolume": 1
   },
   {
     "id": "tape_erreur_06",
-    "selector": ".tape-erreur-06",
+    "src": "ressources/voix/sorties/tape_erreur_06.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette secrète CAS-06 — Reconstruction des souvenirs, un profil résiste",
     "mixVolume": 1
   },
   {
     "id": "tape_erreur_07",
-    "selector": ".tape-erreur-07",
+    "src": "ressources/voix/sorties/tape_erreur_07.wav",
+    "stream": true,
     "category": "call",
     "description": "Cassette secrète CAS-07 — Dernier message, accès refusé",
     "mixVolume": 1
   },
   {
     "id": "call_1",
-    "selector": ".call1",
+    "src": "audio/voiceover1.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 1",
     "mixVolume": 1
   },
   {
     "id": "call_2",
-    "selector": ".call2",
+    "src": "audio/voiceover2.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 2",
     "mixVolume": 1
   },
   {
     "id": "call_3",
-    "selector": ".call3",
+    "src": "audio/voiceover3.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 3",
     "mixVolume": 1
   },
   {
     "id": "call_4",
-    "selector": ".call4",
+    "src": "audio/voiceover4.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 4",
     "mixVolume": 1
   },
   {
     "id": "call_5",
-    "selector": ".call5",
+    "src": "audio/voiceover5.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 5",
     "mixVolume": 1
   },
   {
     "id": "call_1_en",
-    "selector": ".call1-en",
+    "src": "audio/voiceover1_en.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 1 (anglais)",
     "mixVolume": 1
   },
   {
     "id": "call_2_en",
-    "selector": ".call2-en",
+    "src": "audio/voiceover2_en.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 2 (anglais)",
     "mixVolume": 1
   },
   {
     "id": "call_3_en",
-    "selector": ".call3-en",
+    "src": "audio/voiceover3_en.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 3 (anglais)",
     "mixVolume": 1
   },
   {
     "id": "call_4_en",
-    "selector": ".call4-en",
+    "src": "audio/voiceover4_en.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 4 (anglais)",
     "mixVolume": 1
   },
   {
     "id": "call_5_en",
-    "selector": ".call5-en",
+    "src": "audio/voiceover5_en.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 5 (anglais)",
     "mixVolume": 1
   },
   {
     "id": "call_5_cassidy_a",
-    "selector": ".call5-cassidy-a",
+    "src": "ressources/voix/sorties/appel_nuit5_A.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 5 de Cassidy, version Conviction",
     "mixVolume": 1
   },
   {
     "id": "call_5_cassidy_b",
-    "selector": ".call5-cassidy-b",
+    "src": "ressources/voix/sorties/appel_nuit5_B.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 5 de Cassidy, version Doute",
     "mixVolume": 1
   },
   {
     "id": "call_5_cassidy_c",
-    "selector": ".call5-cassidy-c",
+    "src": "ressources/voix/sorties/appel_nuit5_C.wav",
+    "stream": true,
     "category": "call",
     "description": "Appel 5 de Cassidy, version Reconnaissance",
     "mixVolume": 1
   },
   {
     "id": "robot_voice",
-    "selector": ".robot-voice",
+    "src": "audio/robotvoice.wav",
     "category": "voice",
     "description": "Voix robotique",
     "mixVolume": 0.35
   },
   {
     "id": "garble_1",
-    "selector": ".garble1",
+    "src": "audio/garble1.wav",
     "category": "camera",
     "description": "Voix brouillée 1",
     "mixVolume": 0.35
   },
   {
     "id": "garble_2",
-    "selector": ".garble2",
+    "src": "audio/garble2.wav",
     "category": "camera",
     "description": "Voix brouillée 2",
     "mixVolume": 0.35
   },
   {
     "id": "garble_3",
-    "selector": ".garble3",
+    "src": "audio/garble3.wav",
     "category": "camera",
     "description": "Voix brouillée 3",
     "mixVolume": 0.35
   },
   {
     "id": "whispering",
-    "selector": ".whispering",
+    "src": "audio/whispering2.wav",
     "category": "voice",
     "description": "Chuchotements",
     "mixVolume": 0.6
   },
   {
     "id": "breath_1",
-    "selector": ".breath1",
+    "src": "audio/Vocals_Breaths_S_35972006.wav",
     "category": "breath",
     "description": "Respiration 1",
     "mixVolume": 0.7
   },
   {
     "id": "breath_2",
-    "selector": ".breath2",
+    "src": "audio/Vocals_Breaths_S_35972008.wav",
     "category": "breath",
     "description": "Respiration 2",
     "mixVolume": 0.7
   },
   {
     "id": "breath_3",
-    "selector": ".breath3",
+    "src": "audio/Vocals_Breaths_S_35972012.wav",
     "category": "breath",
     "description": "Respiration 3",
     "mixVolume": 0.7
   },
   {
     "id": "breath_4",
-    "selector": ".breath4",
+    "src": "audio/Vocals_Breaths_S_35972014.wav",
     "category": "breath",
     "description": "Respiration 4",
     "mixVolume": 0.7
   },
   {
     "id": "laugh_girl1",
-    "selector": ".laugh-girl1",
+    "src": "audio/Laugh_Giggle_Girl_1.wav",
     "category": "misc",
     "description": "Rire de Freddy (sert aussi de son provisoire aux événements aléatoires)",
     "mixVolume": 0.6
   },
   {
     "id": "laugh_girl1d",
-    "selector": ".laugh-girl1d",
+    "src": "audio/Laugh_Giggle_Girl_1d.wav",
     "category": "misc",
     "description": "Rire de Freddy, variante",
     "mixVolume": 0.6
   },
   {
     "id": "laugh_girl2d",
-    "selector": ".laugh-girl2d",
+    "src": "audio/Laugh_Giggle_Girl_2d.wav",
     "category": "misc",
     "description": "Rire de Freddy, variante",
     "mixVolume": 0.6
   },
   {
     "id": "laugh_girl8d",
-    "selector": ".laugh-girl8d",
+    "src": "audio/Laugh_Giggle_Girl_8d.wav",
     "category": "misc",
     "description": "Rire de Freddy, variante",
     "mixVolume": 0.6
   },
   {
     "id": "tape_eject",
-    "selector": ".tape-eject",
+    "src": "audio/MiniDV_Tape_Eject_1.wav",
     "category": "misc",
     "description": "Éjection de cassette",
     "mixVolume": 0.35
   },
   {
     "id": "party_favor",
-    "selector": ".party-favor",
+    "src": "audio/PartyFavorraspyPart_AC01__3.wav",
     "category": "misc",
     "description": "Son de fête",
     "mixVolume": 1
   },
   {
     "id": "knock",
-    "selector": ".knock",
+    "src": "audio/knock2.wav",
     "category": "misc",
     "description": "Coup frappé",
     "mixVolume": 0.4
   },
   {
     "id": "terminal-keyboard-typing",
-    "selector": ".terminal-keyboard-typing",
+    "src": "audio/terminal-keyboard-typing.mp3",
     "category": "misc",
     "description": "Sons de frappe au clavier du terminal",
     "mixVolume": 0.8
   },
   {
     "id": "terminal-start",
-    "selector": ".terminal-start",
+    "src": "audio/terminal-start.mp3",
     "category": "misc",
     "description": "Son de démarrage du terminal",
     "mixVolume": 1
   },
   {
     "id": "terminal-glitch",
-    "selector": ".terminal-glitch",
+    "src": "audio/static2.wav",
     "category": "misc",
     "description": "Glitch sonore du terminal",
     "mixVolume": 0.8
   },
   {
     "id": "terminal-static",
-    "selector": ".terminal-static",
+    "src": "audio/static.wav",
     "category": "misc",
     "description": "Statique du terminal (evenement idle)",
     "mixVolume": 0.7
   },
   {
     "id": "chair",
-    "selector": ".chair",
+    "src": "audio/hidden/chair.mp3",
     "category": "misc",
     "description": "Chaise",
     "mixVolume": 0.8
   },
   {
     "id": "toy_roll",
-    "selector": ".toy-roll",
+    "src": "audio/hidden/toy_roll.wav",
     "category": "misc",
     "description": "Petite voiture qui roule",
     "mixVolume": 0.8
   },
   {
     "id": "toy_car",
-    "selector": ".toy-car",
+    "src": "audio/hidden/toy_car.wav",
     "category": "misc",
     "description": "Petite voiture qui arrive",
     "mixVolume": 0.8
   },
   {
     "id": "wheel",
-    "selector": ".wheel",
+    "src": "audio/hidden/wheel.wav",
     "category": "misc",
     "description": "Petite voiture qui passe",
     "mixVolume": 0.8
   },
   {
     "id": "paper",
-    "selector": ".paper",
+    "src": "audio/hidden/paper.wav",
     "category": "misc",
     "description": "Feuille de papier manipulée",
     "mixVolume": 0.9
   },
   {
     "id": "pencil",
-    "selector": ".pencil",
+    "src": "audio/hidden/pencil.wav",
+    "stream": true,
     "category": "misc",
     "description": "Crayon sur du papier",
     "mixVolume": 0.7
   },
   {
     "id": "pencil_loop",
-    "selector": ".pencil-loop",
+    "src": "audio/hidden/pencil_loop.mp3",
     "category": "misc",
     "description": "Bruit de crayon en continu",
     "mixVolume": 0.7
   },
   {
     "id": "block",
-    "selector": ".block",
+    "src": "audio/hidden/block.wav",
     "category": "misc",
     "description": "Cubes en bois",
     "mixVolume": 0.8
   },
   {
     "id": "crash",
-    "selector": ".crash",
+    "src": "audio/hidden/crash.wav",
     "category": "misc",
     "description": "Cubes en bois qui s'écroulent",
     "mixVolume": 1
   },
   {
     "id": "dog_far",
-    "selector": ".dog-far",
+    "src": "audio/hidden/dog_far.wav",
     "category": "misc",
     "description": "Aboiement lointain",
     "mixVolume": 0.6
   },
   {
     "id": "pant",
-    "selector": ".pant",
+    "src": "audio/hidden/pant.wav",
+    "stream": true,
     "category": "misc",
     "description": "Halètements de chien",
     "mixVolume": 0.7
   },
   {
     "id": "bowl",
-    "selector": ".bowl",
+    "src": "audio/hidden/bowl.wav",
+    "stream": true,
     "category": "misc",
     "description": "Gamelle métallique",
     "mixVolume": 0.8
   },
   {
     "id": "bowl_move",
-    "selector": ".bowl-move",
+    "src": "audio/hidden/bowl_move.wav",
     "category": "misc",
     "description": "Gamelle déplacée sur le sol",
     "mixVolume": 0.8
   },
   {
     "id": "ceramic",
-    "selector": ".ceramic",
+    "src": "audio/hidden/ceramic.wav",
     "category": "misc",
     "description": "Céramique déplacée (Cupcake)",
     "mixVolume": 0.8
   },
   {
     "id": "bell",
-    "selector": ".bell",
+    "src": "audio/hidden/bell.wav",
     "category": "misc",
     "description": "Tintement métallique (collier)",
     "mixVolume": 0.7
   },
   {
     "id": "chain",
-    "selector": ".chain",
+    "src": "audio/hidden/chain.wav",
     "category": "misc",
     "description": "Chaîne / laisse",
     "mixVolume": 0.8
   },
   {
     "id": "servo",
-    "selector": ".servo",
+    "src": "audio/hidden/servo.wav",
     "category": "misc",
     "description": "Servomoteur d'animatronic",
     "mixVolume": 0.9
   },
   {
     "id": "clock",
-    "selector": ".clock",
+    "src": "audio/hidden/clock.wav",
+    "stream": true,
     "category": "misc",
     "description": "Horloge qui tourne",
     "mixVolume": 0.6
   },
   {
     "id": "tick",
-    "selector": ".tick",
+    "src": "audio/hidden/tick.wav",
     "category": "misc",
     "description": "Tic d'horloge isolé",
     "mixVolume": 0.7
   },
   {
     "id": "coins",
-    "selector": ".coins",
+    "src": "audio/hidden/coins.mp3",
     "category": "misc",
     "description": "Pièces qui tombent",
     "mixVolume": 0.9
   },
   {
     "id": "water",
-    "selector": ".water",
+    "src": "audio/hidden/water.wav",
     "category": "misc",
     "description": "Goutte / eau qui coule",
     "mixVolume": 0.7
   },
   {
     "id": "flies",
-    "selector": ".flies",
+    "src": "audio/hidden/flies.wav",
     "category": "misc",
     "description": "Bourdonnement de mouches",
     "mixVolume": 0.6
   },
   {
     "id": "flame",
-    "selector": ".flame",
+    "src": "audio/hidden/flame.wav",
+    "stream": true,
     "category": "misc",
     "description": "Flamme de bougie",
     "mixVolume": 0.6
   },
   {
     "id": "whoosh",
-    "selector": ".whoosh",
+    "src": "audio/hidden/whoosh.wav",
     "category": "misc",
     "description": "Objet qui disparaît",
     "mixVolume": 0.9
   },
   {
     "id": "glitch",
-    "selector": ".glitch",
+    "src": "audio/hidden/glitch.wav",
     "category": "misc",
     "description": "Glitch (horloge qui se remet à zéro)",
     "mixVolume": 1
