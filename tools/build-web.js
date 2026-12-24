@@ -157,6 +157,32 @@ function writePrecacheManifest() {
   return { manifest, codeCount: codeFiles.length, mediaCount: mediaFiles.length };
 }
 
+/**
+ * Inscrit dans script/core/version.js le commit et la date du build, et
+ * vérifie que APP_VERSION est la version de package.json.
+ */
+function writeBuildInfo() {
+  const file = path.join(SITE, 'script', 'core', 'version.js');
+  const source = fs.readFileSync(file, 'utf8');
+  const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  if (!source.includes(`const APP_VERSION = '${version}';`)) {
+    throw new Error(`script/core/version.js : APP_VERSION différent de package.json (${version})`);
+  }
+
+  let commit = (process.env.GITHUB_SHA || '').slice(0, 7);
+  if (!commit) {
+    try {
+      commit = require('child_process').execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: ROOT }).toString().trim();
+    } catch {
+      commit = 'local';
+    }
+  }
+  const date = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
+  const marker = "const APP_BUILD = 'dev';";
+  if (!source.includes(marker)) throw new Error(`script/core/version.js : ${marker} introuvable`);
+  fs.writeFileSync(file, source.replace(marker, `const APP_BUILD = '${commit} · ${date}';`));
+}
+
 async function build() {
   fs.rmSync(SITE, { recursive: true, force: true });
   for (const dir of PUBLIC_DIRS) fs.cpSync(path.join(ROOT, dir), path.join(SITE, dir), { recursive: true });
@@ -169,6 +195,7 @@ async function build() {
   const imageCount = await convertImages();
   const convertedSounds = await convertAudio();
   rewriteReferences(convertedSounds);
+  writeBuildInfo();
   writePreloadedFiles();
   const { manifest, codeCount, mediaCount } = writePrecacheManifest();
 

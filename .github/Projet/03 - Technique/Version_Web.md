@@ -15,6 +15,7 @@ Adresse du site : `https://magend-salocin.github.io/Fnaf-js/`
 | Donner l'accès à quelqu'un | `npm run key -- new XXXX-XXXX "Prénom"`, envoyer la clé affichée (pas de push) |
 | Revoir les clés données | `npm run key -- list` |
 | Retirer l'accès | `npm run key -- revoke "Prénom"`, puis commit et push |
+| Savoir quelle version tourne | Numéro en bas à droite de l'écran de langue et de l'accueil : `v<version> · <commit> · <date>` (`dev` hors build web). La version vient de `package.json` et de `APP_VERSION` dans `script/core/version.js`, à changer ensemble : le build web refuse de publier s'ils diffèrent |
 | Repartir de zéro sur un appareil | Écran d'accueil > Tout effacer : un nouvel identifiant apparaît, il faut une nouvelle clé |
 
 Installer : ouvrir l'adresse du site sur le téléphone. Un écran « Installer l'application » guide le testeur : sur iPhone, Partager > « Sur l'écran d'accueil » ; sur Android, bouton Installer (ou menu ⋮ > « Installer l'application »). L'identifiant et la clé se lisent et se saisissent depuis l'icône : navigateur et application installée ont des données séparées.

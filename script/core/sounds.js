@@ -313,8 +313,50 @@ function _initSoundEngine() {
 
     AUDIO_UNLOCK_EVENTS.forEach(type => document.addEventListener(type, _onUserGesture, true));
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) _resumeAudioContext();
+        if (document.hidden) _pauseAudioInBackground();
+        else _resumeAudioFromBackground();
     });
+    // iOS n'envoie pas toujours visibilitychange quand on quitte l'application
+    // installée : pagehide et pageshow couvrent ce cas.
+    window.addEventListener('pagehide', _pauseAudioInBackground);
+    window.addEventListener('pageshow', _resumeAudioFromBackground);
+}
+
+/** Sons longs mis en pause par le passage en arrière-plan, à relancer au retour. */
+const _streamsPausedInBackground = new Set();
+
+/**
+ * Coupe le son quand le jeu passe en arrière-plan (autre application,
+ * écran verrouillé). Suspendre le contexte fige les sons courts et les
+ * boucles là où ils en sont. Les sons longs sont mis en pause en plus :
+ * sinon, muets, ils continueraient d'avancer et l'appel ou la cassette
+ * reprendrait plus loin.
+ */
+function _pauseAudioInBackground() {
+    if (!_audioContext) return;
+    gameSounds.forEach(soundInfo => {
+        const element = soundInfo.element;
+        if (element && !element.paused) {
+            element.pause();
+            _streamsPausedInBackground.add(soundInfo);
+        }
+    });
+    _audioContext.suspend().catch(() => {});
+}
+
+/**
+ * Reprend le son au retour au premier plan. Si iOS refuse la reprise sans
+ * geste du joueur, le premier toucher la relance (_onUserGesture) : les sons
+ * longs gardent `streamWanted`.
+ */
+function _resumeAudioFromBackground() {
+    if (document.hidden) return;
+    _resumeAudioContext();
+    _streamsPausedInBackground.forEach(soundInfo => {
+        // Arrêté entre-temps par le jeu (stopSound) : on ne le relance pas.
+        if (soundInfo.streamWanted) soundInfo.element.play().catch(() => {});
+    });
+    _streamsPausedInBackground.clear();
 }
 
 

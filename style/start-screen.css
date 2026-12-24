@@ -74,6 +74,40 @@ html, body {
     box-shadow: 0 0 12px rgba(255, 160, 82, 0.35);
 }
 
+/* Numéro de version (script/core/version.js), au-dessus de l'écran de
+   langue, sous l'avis de rotation. */
+#app-version {
+    position: fixed;
+    right: 10px;
+    bottom: 8px;
+    z-index: 1000001;
+    font: 10px 'Press Start 2P', monospace;
+    color: #777;
+    pointer-events: none;
+}
+
+/* Au doigt : boutons de langue d'au moins 44 px réels (66 px dans la page
+   de 1280 px, réduite d'un tiers sur iPhone), sans effet de survol, qui
+   reste collé après un toucher sur iOS. */
+html.touch-ui .language-card {
+    width: min(92vw, 760px);
+}
+
+html.touch-ui .language-buttons {
+    gap: 24px;
+}
+
+html.touch-ui .lang-btn {
+    min-width: 280px;
+    min-height: 96px;
+    font-size: 22px;
+    touch-action: manipulation;
+}
+
+html.touch-ui .lang-btn:hover {
+    transform: none;
+}
+
 @media (max-width: 700px) {
     #language-title {
         font-size: 18px;

@@ -132,6 +132,7 @@ function resizeCanvas() {
 }
 
 function Start(){
+    hideAppVersion();
     document.getElementById('start-screen').classList.add('display-0');
     document.querySelector('.preloader').classList.remove('display-0', 'display-1')
     document.querySelector('.transition').classList.remove('display-0', 'display-1')

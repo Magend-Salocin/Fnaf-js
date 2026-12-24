@@ -63,6 +63,15 @@ son long dont la lecture a été refusée est relancé au geste suivant. Sur
 iOS 17 et plus, `navigator.audioSession.type = 'playback'` empêche le bouton
 silencieux de couper le jeu.
 
+Arrière-plan : quand la page est cachée (`visibilitychange`, ou `pagehide`
+pour l'application installée sur iPhone, qui n'envoie pas toujours le
+premier), le contexte est suspendu et les sons longs en cours sont mis en
+pause là où ils en sont. Au retour (`visibilitychange`, `pageshow`), le
+contexte reprend et ces sons repartent du même point, sauf si le jeu les a
+arrêtés entre-temps. Sans cette pause, un appel ou une cassette muet
+continuerait d'avancer. Si iOS refuse la reprise sans geste, le premier
+toucher la relance.
+
 ### Lecture
 
 - `playSound(id)` joue le son une fois, en le coupant s'il était déjà en cours.
