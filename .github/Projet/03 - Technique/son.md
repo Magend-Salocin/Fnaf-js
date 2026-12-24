@@ -10,29 +10,93 @@ Référence de l'audio du jeu, en deux parties :
 Fichiers concernés :
 
 - `script/config/game_sounds.json` : le catalogue, 106 entrées.
-- `script/core/sounds.js` : le moteur de lecture et le mixer.
-- `index.html` : les balises `<audio>`, une par entrée du catalogue.
+- `script/core/sounds.js` : le moteur de lecture (Web Audio API) et le mixer.
+- `script/mechanics/tape_analyser.js` : les instruments du lecteur de
+  cassettes, branchés en dérivation sur le moteur.
+
+`index.html` ne contient aucune balise `<audio>` : le catalogue suffit.
 
 ## 1. Chaîne de lecture
 
-Chaque entrée du catalogue associe un `id` logique à un `selector` CSS qui
-pointe vers une balise `<audio>` de `index.html`. Le code n'utilise jamais que
-l'`id`. La correspondance entre les deux n'est pas mécanique : `power_out`
-pointe sur `.powerout-sound`, `buzz_fan` sur `.Buzz-fan`. Il faut la lire dans
-le catalogue, ne pas la déduire.
+Chaque entrée du catalogue associe un `id` logique au chemin de son fichier
+(`src`). Le code n'utilise jamais que l'`id`.
 
-Deux fonctions de lecture :
+```json
+{ "id": "call_1", "src": "audio/voiceover1.wav", "stream": true, "category": "call", "description": "...", "mixVolume": 1 }
+```
+
+### Moteur
+
+Tout passe par un seul `AudioContext`, créé au chargement de `sounds.js`.
+Chaque son a son `GainNode`, branché sur la sortie, qui porte le volume final.
+C'est ce qui rend le mixer effectif sur iPhone, où
+`HTMLAudioElement.volume` est en lecture seule (toujours 1).
+
+Deux modes de lecture, selon le champ `stream` :
+
+| Mode | Sons | Lecture |
+|------|------|---------|
+| Tampon (défaut) | Bruitages, boucles d'ambiance, musique du menu | Fichier téléchargé (`XMLHttpRequest`, qui marche aussi en `file://`) et décodé (`decodeAudioData`), joué par un `AudioBufferSourceNode` |
+| `stream: true` | Appels, cassettes, musique des journaux, `power_jingle`, `ambience2`, bruitages cachés de plus de 20 s | Élément `<audio>` créé par le moteur, branché au graphe par `createMediaElementSource` |
+
+Le flux évite de garder des minutes de son décodé en mémoire : décodé, tout
+le catalogue pèserait environ 340 Mo, trop pour un iPhone. Règle pour un
+nouveau son : `stream` au-delà de 20 s environ, sauf s'il doit boucler en
+fondu croisé.
+
+Chargement :
+
+- au chargement de la page, les sons en tampon sont téléchargés et décodés,
+  trois à la fois ;
+- les sons `misc` (événements cachés, terminal) sont décodés à leur première
+  lecture, qui part avec le délai du décodage ;
+- les sons `stream` ne chargent que leurs métadonnées (durée).
+
+Déverrouillage : les navigateurs créent le contexte suspendu tant que le
+joueur n'a pas touché la page. Au premier `pointerdown`, `pointerup`,
+`touchend`, `click` ou `keydown` (écoutés en capture sur `document`), le
+moteur appelle `resume()`, et à chaque geste suivant si iOS l'a suspendu
+entre-temps. Un son en tampon lancé avant part dès la reprise. Sur iOS,
+chaque élément `<audio>` des sons longs est aussi lancé en muet puis arrêté
+pendant ce premier geste, sans quoi iOS refuserait de le jouer plus tard ; un
+son long dont la lecture a été refusée est relancé au geste suivant. Sur
+iOS 17 et plus, `navigator.audioSession.type = 'playback'` empêche le bouton
+silencieux de couper le jeu.
+
+### Lecture
 
 - `playSound(id)` joue le son une fois, en le coupant s'il était déjà en cours.
-- `playSoundLoop(id)` le joue en continu, avec un fondu croisé entre deux
-  copies de l'élément audio. La boucle native de `<audio>` redémarre le fichier
-  net, ce qui s'entend sur les ambiances longues qui finissent en fondu.
+- `playSoundLoop(id)` le joue en continu. Pour un son en tampon, en passages
+  successifs avec un fondu croisé de 1,5 s (au plus le quart de la durée du
+  son) : chaque passage a son propre `GainNode` de fondu, programmé sur
+  l'horloge de l'`AudioContext` (`start(when)`, `linearRampToValueAtTime`),
+  et programme le suivant à sa fin. Une boucle qui redémarrerait le fichier
+  net s'entendrait sur les ambiances longues qui finissent en fondu. Un son
+  `stream` boucle par son élément, sans fondu.
+- `stopSound(id)` coupe le son, et annule une lecture qui attendait la fin
+  d'un décodage.
+
+Fonctions pour les autres scripts :
+
+| Fonction | Rôle |
+|----------|------|
+| `getSoundById(id)` | Élément `<audio>` d'un son `stream` (`currentTime`, `duration`, événements `ended` et `timeupdate`, lus par `tape.js`). `undefined` pour un son en tampon |
+| `hasSound(id)` | Le son existe au catalogue |
+| `getSoundDuration(id)` | Durée en secondes, `NaN` si elle n'est pas encore connue (appels de `night.js`) |
+| `getAudioContext()` | Le contexte partagé |
+| `getSoundSourceNode(id)` | Le `GainNode` du son, pour brancher une mesure en dérivation. `TapeAnalyser.attach(soundId)` s'en sert : un élément ne peut recevoir qu'une seule `MediaElementSource` |
+
+Ne jamais régler `.volume` ni appeler `play()` sur un élément du catalogue
+hors du moteur : c'est sans effet sur iPhone, ou ça contourne le mixer.
 
 Volume final d'un son :
 
 ```
 globalVolume × volumeDuGroupe × mixVolume × dynamicGain
 ```
+
+Il est appliqué au `GainNode` du son. Pour une boucle, le gain de fondu de
+chaque passage s'y multiplie, en amont.
 
 - `globalVolume` : réglage joueur, 0.4 par défaut.
 - `volumeDuGroupe` : `voice`, `ambient`, `metallic` ou `abnormal`, tous à 1 par
@@ -291,7 +355,8 @@ chaque frame tant que le joueur reste sur la même caméra.
 ## 7. Rôle de référence dans FNAF 1
 
 Table d'origine, conservée comme cible de conception. Les noms de colonne
-« Classe » sont les sélecteurs CSS, pas les `id` du catalogue. La colonne
+« Classe » sont les anciens sélecteurs CSS des balises `<audio>`, supprimées
+depuis le passage à la Web Audio API, pas les `id` du catalogue. La colonne
 « Écart » signale les cas où l'implémentation actuelle s'éloigne de cette
 intention.
 

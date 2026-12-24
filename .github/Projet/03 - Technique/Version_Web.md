@@ -75,7 +75,7 @@ Fichiers supprimés du dépôt (branche `v2/main`), aucun n'étant référencé 
 Stratégie choisie pour ne pas imposer 450 Mo au premier lancement :
 
 - le code (HTML, JS, CSS, JSON, TXT, moins de 1 Mo) est téléchargé à l'installation du service worker ;
-- chaque image ou son est mis en cache la première fois que le jeu le charge. Les balises `<audio>` de `index.html` déclenchent ce chargement dès l'ouverture de la page, donc presque tous les sons sont en cache après un premier lancement en ligne. Les images de salles et d'événements ne le sont qu'une fois vues.
+- chaque image ou son est mis en cache la première fois que le jeu le charge. Le moteur de sons télécharge les sons courts dès l'ouverture de la page (`script/core/sounds.js`, préchargement), donc ils sont en cache après un premier lancement en ligne. Les sons longs (`stream`) et les bruitages rares (`misc`) ne le sont qu'une fois joués. Les images de salles et d'événements ne le sont qu'une fois vues.
 
 Conséquence : hors ligne, une image jamais affichée en ligne manque. Pour un testeur, jouer une nuit en ligne suffit à remplir l'essentiel.
 

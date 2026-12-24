@@ -121,10 +121,13 @@ Détail et prompts : [Prompts_Images_Cachees.md](Prompts_Images_Cachees.md).
 
 ### Règle commune
 
-Un son est déclaré à deux endroits qui doivent rester cohérents :
+Un son est déclaré à un seul endroit, `script/config/game_sounds.json` :
 
-1. `index.html` : `<audio preload="metadata" class="mon-son" src="audio/mon_son.wav"></audio>`
-2. `script/config/game_sounds.json` : `{ "id": "mon_son", "selector": ".mon-son", "category": "...", "description": "...", "mixVolume": 0.8 }`
+```json
+{ "id": "mon_son", "src": "audio/mon_son.wav", "category": "...", "description": "...", "mixVolume": 0.8 }
+```
+
+Aucune balise `<audio>` dans `index.html`. Ajouter `"stream": true` pour un son long (appel, cassette, musique ou bruitage de plus de 20 s environ) : il est alors lu en continu au lieu d'être décodé en mémoire. Les boucles en fondu croisé demandent un son sans `stream` (`03 - Technique/son.md`, section 1).
 
 `mixVolume` entre 0 et 1,5, calé sur le tableau de référence de FNAF 1 (`03 - Technique/son.md`, section 7).
 
@@ -133,14 +136,14 @@ Un son est déclaré à deux endroits qui doivent rester cohérents :
 Utiliser le skill `/ajouter-son <id>`. À la main :
 
 1. Déposer le fichier dans `audio/hidden/`.
-2. Déclarer le son (règle commune), dans le bloc `<!-- Hidden -->` de `index.html`.
+2. Déclarer le son dans `game_sounds.json` (règle commune), à la suite des autres sons `misc`.
 3. Dans `random_events_data.json`, remplacer `"sound": "laugh_girl1"` (son provisoire) par le nouvel id, événement par événement d'après `todolist.md`.
 4. Cocher dans `todolist.md`.
 
 ### Cassettes
 
 - Texte affiché : `ressources/Tape/<CODE>.txt`. Audio : `ressources/voix/sorties/tape_<code>.wav`, généré (section 1). Les anciens MP3 de `ressources/Tape/` ne sont plus lus.
-- Déclarées dans `script/config/tapes_data.json` (`code`, `title`, `description`, `soundId`), dans `game_sounds.json` (`tape_frt_01`...) et par une balise `<audio>` dans `index.html`.
+- Déclarées dans `script/config/tapes_data.json` (`code`, `title`, `description`, `soundId`), et dans `game_sounds.json` (`tape_frt_01`..., avec `"stream": true`).
 - Modifier une cassette : corriger son texte dans `ressources/voix/textes/`, régénérer. Le chemin ne change pas.
 - TAPE_ERREUR_08 et 09 (fins) sont générées mais pas déclarées : elles attendent le système de fins.
 

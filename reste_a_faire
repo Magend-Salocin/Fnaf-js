@@ -11,10 +11,9 @@ d'architecture) qui reste valable pour la partie technique/dette de code.
 utilisent encore le son de secours `laugh_girl1` faute de fichier.
 
 Pour ajouter un son manquant : déposer le fichier dans `audio/hidden/`,
-ajouter une entrée dans `script/config/game_sounds.json` (`id`, `selector`
-en kebab-case, `category: "misc"`, `description`, `mixVolume`), ajouter la
-ligne `<audio>` correspondante dans le bloc `<!-- Hidden -->` de
-`index.html` (`preload="metadata"` : plusieurs fichiers dépassent 5 Mo),
+ajouter une entrée dans `script/config/game_sounds.json` (`id`, `src`
+avec le chemin du fichier, `category: "misc"`, `description`, `mixVolume`,
+et `"stream": true` au-delà de 20 s environ), sans balise dans `index.html`,
 puis remplacer `laugh_girl1` par le nouvel id dans le champ `sound` des
 événements concernés de `script/config/random_events_data.json`.
 

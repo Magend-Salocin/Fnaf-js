@@ -5,10 +5,10 @@ détail (procédures, chemins de fichiers, justifications).
 
 ## Priorité 1 — Sons manquants (23 fichiers, 41 événements)
 
-Procédure pour chaque son : fichier dans `audio/hidden/`, entrée dans
-`script/config/game_sounds.json`, balise `<audio preload="metadata">` dans
-le bloc `<!-- Hidden -->` de `index.html`, puis remplacer `laugh_girl1` par
-le nouvel id dans `script/config/random_events_data.json`.
+Procédure pour chaque son (skill `/ajouter-son`) : fichier dans
+`audio/hidden/`, entrée avec son `src` dans `script/config/game_sounds.json`
+(aucune balise dans `index.html`), puis remplacer `laugh_girl1` par le
+nouvel id dans `script/config/random_events_data.json`.
 
 Les 41 occurrences de `laugh_girl1` sont toujours en place dans
 `random_events_data.json` : aucun de ces sons n'a encore été produit.

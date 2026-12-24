@@ -1,6 +1,6 @@
 ---
 name: ajouter-son
-description: Câble un nouveau son d'événement caché dans le jeu (fichier dans audio/hidden/, catalogue game_sounds.json, balise audio dans index.html, remplacement du laugh_girl1 provisoire dans random_events_data.json). À utiliser quand un fichier son arrive ou quand l'utilisateur demande d'ajouter ou de brancher un son de la todolist.
+description: Câble un nouveau son d'événement caché dans le jeu (fichier dans audio/hidden/, catalogue game_sounds.json, remplacement du laugh_girl1 provisoire dans random_events_data.json). À utiliser quand un fichier son arrive ou quand l'utilisateur demande d'ajouter ou de brancher un son de la todolist.
 argument-hint: "<id du son> [fichier]"
 ---
 
@@ -16,21 +16,17 @@ Argument : l'id du son tel qu'il apparaît dans `todolist.md` (par exemple `wood
    ```json
    {
      "id": "wood",
-     "selector": ".wood",
+     "src": "audio/hidden/wood.wav",
      "category": "misc",
      "description": "Craquement de bois",
      "mixVolume": 0.8
    }
    ```
-   `selector` est l'id en kebab-case précédé d'un point (`clock_error` donne `.clock-error`). Partir de 0.8 pour `mixVolume`, comme les autres bruitages cachés, et signaler que le niveau est à valider à l'oreille.
-4. Ajouter la balise dans le bloc `<!-- Hidden -->` de `index.html` :
-   ```html
-   <audio preload="metadata" class="wood" src="audio/hidden/wood.wav"></audio>
-   ```
-5. Dans `script/config/random_events_data.json`, remplacer `"sound": "laugh_girl1"` par le nouvel id pour chaque événement listé en face du son dans `todolist.md`, et seulement ceux-là. Vérifier chaque id d'événement plutôt que de remplacer en masse.
-6. Pour un événement purement sonore (`"image": null`), passer `realised` à `true`.
-7. Lancer le jeu (`npm start`) et vérifier que `[ConfigValidator]` ne signale rien.
-8. Cocher le son dans `todolist.md` et mettre à jour le décompte en tête de section. Mettre à jour `.github/Projet/03 - Technique/son.md` si le décompte des sons provisoires y figure.
+   `src` est le chemin du fichier tel qu'il est dans le dépôt, extension comprise (la version web le réécrit en MP3 au build). Aucune balise `<audio>` à ajouter dans `index.html`. Si le son dure plus de 20 s environ, ajouter `"stream": true` après `src` : il sera lu en continu au lieu d'être décodé en mémoire. Partir de 0.8 pour `mixVolume`, comme les autres bruitages cachés, et signaler que le niveau est à valider à l'oreille.
+4. Dans `script/config/random_events_data.json`, remplacer `"sound": "laugh_girl1"` par le nouvel id pour chaque événement listé en face du son dans `todolist.md`, et seulement ceux-là. Vérifier chaque id d'événement plutôt que de remplacer en masse.
+5. Pour un événement purement sonore (`"image": null`), passer `realised` à `true`.
+6. Lancer le jeu (`npm start`) et vérifier que `[ConfigValidator]` ne signale rien.
+7. Cocher le son dans `todolist.md` et mettre à jour le décompte en tête de section. Mettre à jour `.github/Projet/03 - Technique/son.md` si le décompte des sons provisoires y figure.
 
 ## Résultat attendu
 
