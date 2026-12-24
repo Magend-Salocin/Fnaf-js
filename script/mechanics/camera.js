@@ -76,14 +76,23 @@ function shiftOfficeLook(step) {
   setOfficeLookDirection(directionOrder[nextIndex]);
 }
 
+/** Instant du dernier pas de l'animation du regard, en ms. */
+let officeLookLastUpdate = null;
+
 function updateOfficeLookAnimation() {
   const previousDirection = officeLookDirection;
   const previousMoving = officeLookIsMoving;
   const delta = officeLookTargetOffset - officeLookCurrentOffset;
   const isMovingNow = Math.abs(delta) > 0.004;
 
+  // Rapprochement de 12 % de l'écart par 1/60 s, quel que soit le rythme
+  // d'affichage (60 ou 120 images par seconde).
+  const now = performance.now();
+  const elapsed = officeLookLastUpdate === null ? 1 / 60 : Math.min(0.1, (now - officeLookLastUpdate) / 1000);
+  officeLookLastUpdate = now;
+
   if (isMovingNow) {
-    officeLookCurrentOffset += delta * 0.12;
+    officeLookCurrentOffset += delta * (1 - Math.pow(1 - 0.12, elapsed * 60));
   } else {
     officeLookCurrentOffset = officeLookTargetOffset;
   }
@@ -233,78 +242,87 @@ function activateCamera(cameraId) {
 
 
 /**
- * Gère les actions à effectuer à chaque nouveau tour (frame)
- * @param {number} turn - Numéro du tour actuel
+ * Caméra affichée et sa salle, ou null hors vue caméra.
+ * @returns {{camera: Object, room: Object}|null}
  */
-function onCamera() {
-  	// Affichage selon la vue active
-	if (activeView === 'office') {
-	  ctx.clearRect(0, 0, canvas.width, canvas.height);
-	  drawOfficeView(ctx);
+function getWatchedCameraAndRoom() {
+  if (activeView !== 'camera') return null;
+  const camera = cameras.find(c => c.id === activeCamera);
+  const room = camera && roomsArray.find(r => r.id === camera.roomId);
+  return room ? { camera, room } : null;
+}
 
-	}else{
+/**
+ * Logique de la vue caméra, à pas fixe (1/60 s), appelée par gameLoop() :
+ * événements aléatoires, panoramique, temps d'utilisation et recharge. Ne
+ * dessine rien : cf. renderActiveView().
+ */
+function updateCameraLogic() {
+  const watched = getWatchedCameraAndRoom();
+  if (!watched) return;
+  const { camera, room } = watched;
 
-    // Animation automatique de panoramique
-    if (activeView === 'camera') {
-
-      const camera = cameras.find(c => c.id === activeCamera);
-      if (!camera) return;
-
-      // Utilise roomsArray pour trouver la pièce associée à la caméra
-      const room = roomsArray.find(r => r.id === camera.roomId);
-      if (!room) return;
-
-      // Met à jour les événements aléatoires
-      if (typeof RandomEvents !== 'undefined') {
-        RandomEvents.update(1/60, camera, room);
-      }
-
-        // Mise à jour de room.cameraOffset en fonction des touches
-        if (isPanningLeft && room.cameraOffset > 0) {
-            room.cameraOffset -= panSpeed;
-        }
-        if (isPanningRight && room.cameraOffset < room.maxCameraOffset) {
-            room.cameraOffset += panSpeed;
-        }
-
-        room.cameraOffset = Math.max(0, Math.min(room.cameraOffset, room.maxCameraOffset));
-
-        // Panoramique automatique (va-et-vient)
-        const nextOffset = room.cameraOffset + (autoPanDirection * CAMERA_DEBUG_CONSTANTS.AUTO_PAN_STEP);
-        if (nextOffset <= 0) {
-          room.cameraOffset = 0;
-          autoPanDirection = 1;
-        } else if (nextOffset >= room.maxCameraOffset) {
-          room.cameraOffset = room.maxCameraOffset;
-          autoPanDirection = -1;
-        } else {
-          room.cameraOffset = nextOffset;
-        }
-
-      if (isUsingCamera) {
-        cameraUsageTimer -= 1/60;
-        if (cameraUsageTimer <= 0) {
-          camera.isAvailable = false;// Désactive la caméra
-          camera.remainingTime = CAMERA_DEBUG_CONSTANTS.RECHARGE_SECONDS;// Temps de recharge
-          isUsingCamera = false;
-        }
-      } else {
-        camera.remainingTime -= 1/60;
-        if (camera.remainingTime <= 0) {
-          camera.isAvailable = true;// Réactive la caméra
-          cameraUsageTimer = camera.maxUsageTime;
-          isUsingCamera = true;
-        }
-      }
-      updateCameraNameDisplay(camera, !isUsingCamera);
-
-      // La vue caméra est une scène DOM posée sur le canvas
-      // (script/core/scene_engine.js) : rien n'est dessiné ici.
-      SceneEngine.render(activeCamera, room.cameraOffset, !isUsingCamera, camera.remainingTime);
-
-    }
+  // Met à jour les événements aléatoires
+  if (typeof RandomEvents !== 'undefined') {
+    RandomEvents.update(1/60, camera, room);
   }
 
+  // Mise à jour de room.cameraOffset en fonction des touches
+  if (isPanningLeft && room.cameraOffset > 0) {
+    room.cameraOffset -= panSpeed;
+  }
+  if (isPanningRight && room.cameraOffset < room.maxCameraOffset) {
+    room.cameraOffset += panSpeed;
+  }
+
+  room.cameraOffset = Math.max(0, Math.min(room.cameraOffset, room.maxCameraOffset));
+
+  // Panoramique automatique (va-et-vient)
+  const nextOffset = room.cameraOffset + (autoPanDirection * CAMERA_DEBUG_CONSTANTS.AUTO_PAN_STEP);
+  if (nextOffset <= 0) {
+    room.cameraOffset = 0;
+    autoPanDirection = 1;
+  } else if (nextOffset >= room.maxCameraOffset) {
+    room.cameraOffset = room.maxCameraOffset;
+    autoPanDirection = -1;
+  } else {
+    room.cameraOffset = nextOffset;
+  }
+
+  if (isUsingCamera) {
+    cameraUsageTimer -= 1/60;
+    if (cameraUsageTimer <= 0) {
+      camera.isAvailable = false;// Désactive la caméra
+      camera.remainingTime = CAMERA_DEBUG_CONSTANTS.RECHARGE_SECONDS;// Temps de recharge
+      isUsingCamera = false;
+    }
+  } else {
+    camera.remainingTime -= 1/60;
+    if (camera.remainingTime <= 0) {
+      camera.isAvailable = true;// Réactive la caméra
+      cameraUsageTimer = camera.maxUsageTime;
+      isUsingCamera = true;
+    }
+  }
+  updateCameraNameDisplay(camera, !isUsingCamera);
+}
+
+/**
+ * Dessine la vue active, une fois par image affichée (requestAnimationFrame,
+ * cf. startRenderLoop()). Le bureau est dessiné sur le canvas ; la vue
+ * caméra est une scène DOM posée dessus (script/core/scene_engine.js).
+ */
+function renderActiveView() {
+  if (activeView === 'office') {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawOfficeView(ctx);
+    return;
+  }
+
+  const watched = getWatchedCameraAndRoom();
+  if (!watched) return;
+  const { camera, room } = watched;
+  SceneEngine.render(activeCamera, room.cameraOffset, !isUsingCamera, camera.remainingTime);
 }
 
 /**
@@ -403,6 +421,7 @@ function clearOfficeView(){
   // masquer ce <img> et repeindre le canvas, sinon l'image reste à l'écran
   // derrière les scènes qui suivent la fin de la nuit.
   hideGif();
+  hideOfficeAnimations();
   _pictureGif = null;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -449,8 +468,9 @@ function drawOfficeView(ctx,officeImageKey=null) {
         // Vérifie si l'image est un GIF
         if (isGif(picture)) {
 
+            hideOfficeAnimations();
             if(_pictureGif != picture){
-            // Affiche le GIF (il sera dessiné par drawGifs)
+            // Affiche le GIF à la place du canvas (canvas_gif.js)
             showGif(picture);
             _pictureGif = picture;
             }
@@ -471,7 +491,7 @@ function drawOfficeView(ctx,officeImageKey=null) {
         }
     } else {
         // Image du bureau pas encore chargée : on peint le fond, sinon le
-        // canvas effacé par onCamera() resterait transparent. Dans le cas
+        // canvas effacé par renderActiveView() resterait transparent. Dans le cas
         // normal l'image est opaque et couvre tout le canvas, la peindre
         // dessous à chaque frame ne sert à rien.
         ctx.fillStyle = 'darkgray';

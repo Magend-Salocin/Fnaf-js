@@ -39,7 +39,7 @@ function gameLoop() {
     }
 
     if(!gameEnd){
-      onCamera();
+      updateCameraLogic();
     }
 
     // Le jeu est terminé (jumpscare / game over) : on fige entièrement
@@ -92,6 +92,28 @@ function gameLoop() {
     DebugDrawCurrentTurn(); // Affiche le tour actuel dans le debug panel
 }
 
+
+/**
+ * Boucle d'affichage : dessine la vue active à chaque image de l'écran.
+ * La logique de jeu reste dans gameLoop(), à pas fixe. Arrêtée en fin de
+ * partie : les écrans de fin (jumpscares, 6 h) se dessinent eux-mêmes et ne
+ * doivent pas être recouverts par le bureau. Le navigateur la suspend quand
+ * la page est cachée.
+ */
+let renderFrameId = null;
+
+function renderFrame() {
+  if (gameEnd) {
+    renderFrameId = null;
+    return;
+  }
+  renderActiveView();
+  renderFrameId = requestAnimationFrame(renderFrame);
+}
+
+function startRenderLoop() {
+  if (renderFrameId === null) renderFrameId = requestAnimationFrame(renderFrame);
+}
 
 /*
  * Gère les actions à effectuer à chaque nouveau tour

@@ -134,3 +134,29 @@
     pointer-events: auto;
     touch-action: manipulation;
 }
+
+/* ---------- Animations du bureau (script/mechanics/office_animation.js) ---------- */
+
+/* Au-dessus du canvas, sous la scène de caméra et le HUD. Positions en
+   pixels de page, calculées depuis l'image du bureau dessinée. */
+.office-animations {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.office-animation {
+    position: absolute;
+    overflow: hidden;
+}
+
+.office-animation[hidden] {
+    display: none;
+}
+
+.office-animation img {
+    position: absolute;
+    max-width: none;
+}

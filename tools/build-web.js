@@ -10,7 +10,7 @@
  *    - PNG -> WebP (transparence conservée, Safari 14+) ;
  *    - WAV -> MP3 (VBR), sauf les boucles courtes de KEEP_AS_WAV : le MP3
  *      ajoute un silence à chaque tour de boucle, audible sur un bourdonnement.
- *    Les GIF restent tels quels : gif_player.js les décode lui-même.
+ *    Les GIF et les WebP animés restent tels quels : le navigateur les joue.
  * 3. Réécrit les références dans le code publié (.png -> .webp partout,
  *    sauf les icônes de web/ exigées en PNG par iOS ; chaque WAV converti
  *    par son nom, les chemins audio étant tous écrits en entier).

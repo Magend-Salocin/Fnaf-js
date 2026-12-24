@@ -276,6 +276,7 @@ function startNight(nightNumber) {
     clearInterval(gameLoopInterval);
   }
   gameLoopInterval = setInterval(gameLoop, 1000 / 60);
+  startRenderLoop();
 
   console.log(`Nuit ${_night} commencée.`);
 }

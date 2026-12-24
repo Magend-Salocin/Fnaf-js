@@ -16,7 +16,7 @@ Plan pour passer de l'état archivé fin 2026 à une version jouable et fluide s
 | 1 | Fait : `npm run bruit`, 5 presets de 60 à 260 Ko |
 | 2 | Fait : `camera_scenes.json`, `scene_engine.js`, ancien dessin caméra retiré |
 | 3 | Fait : `sounds.js` sur Web Audio (sons longs en streaming), à valider sur iPhone |
-| 4 | À faire |
+| 4 | Fait : dessin en `requestAnimationFrame`, ventilateur en GIF natif (CSS), `GifPlayer` retiré |
 | 5 | À faire |
 | 6 | À faire |
 
@@ -203,6 +203,14 @@ Objectif : ne dessiner que ce qui change, au rythme de l'écran.
 - Bureau : redessiner le canvas seulement quand le regard bouge, qu'une lumière ou une porte change, ou qu'une animation est visible. Limiter la résolution du canvas (`devicePixelRatio` plafonné à 1,5 sur mobile).
 - Ventilateur et autres animations du bureau : WebP animé natif posé en DOM au-dessus du canvas, à la position calculée aujourd'hui par `office_animation.js` (assombrissement et masque cuits dans le fichier par l'outil de la phase 1 ou par `sharp`). `GifPlayer` est retiré.
 - À terme, le bureau peut passer sur le moteur de scènes de la phase 2 (fond selon lumières et pouvoir, portes, écrans, hotspots en actions). À décider après la phase 5, selon le gain mesuré.
+
+Réalisé (différences avec le prévu) :
+
+- Ventilateur : pas de fichier cuit. Le GIF d'origine est posé en DOM ; recadrage, assombrissement (`filter: brightness`) et ellipse adoucie (`mask-image`) sont faits en CSS à partir de `office_animations.json`, inchangé.
+- Le bureau est encore redessiné à chaque image : les zones cliquables pulsent en continu. Le coût JS d'un dessin est de 0,26 ms ; le gros gain vient de la suppression de `getImageData`/`putImageData`, qui forçaient une relecture du GPU.
+- Pas de plafond de `devicePixelRatio` à poser : le canvas est déjà à la résolution CSS (`canvas.width = innerWidth`), sans multiplication par le ratio de l'écran.
+- `hideGif()`, appelé à chaque image, ne touche plus le DOM si rien ne change.
+- Le regard du bureau avance au même rythme à 60 et 120 images par seconde.
 
 Critères :
 

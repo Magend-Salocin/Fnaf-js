@@ -55,7 +55,7 @@ Le dépôt garde les originaux (la version PC les utilise) ; seul `_site/` est a
 | PNG | WebP qualité 80 (`sharp`), transparence conservée | Gain x10 à x40 sur les décors (4,4 Mo -> 0,1 Mo pour le bureau) ; Safari lit le WebP depuis iOS 14 |
 | WAV | MP3 VBR V5 (`ffmpeg-static`) | Gain x8 environ (voix mono : ~65 kb/s) |
 | WAV en boucle courte : `Buzz_Fan_Florescent2`, `circus`, `pirate song2` | Gardés en WAV (`KEEP_AS_WAV`) | Le MP3 ajoute un silence à chaque tour de boucle, audible sur un bourdonnement |
-| GIF | Inchangés | `gif_player.js` décode lui-même les GIF |
+| GIF | Inchangés | Joués par le navigateur (`<img>`), comme les WebP animés du bruit des caméras |
 | Icônes de `web/` | Inchangées | iOS exige du PNG pour `apple-touch-icon` |
 
 Les références sont réécrites dans le code publié (`.html`, `.js`, `.css`, `.json`) : `.png` devient `.webp` partout (les chemins construits comme `left_switch_door_${…}.png` sont couverts), chaque WAV converti est remplacé par son nom. Conséquence : toute image PNG ajoutée au jeu est convertie automatiquement ; une nouvelle boucle sonore courte doit être ajoutée à `KEEP_AS_WAV`.

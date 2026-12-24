@@ -290,6 +290,8 @@
 	<!-- Canvas et affichages -->
 	<canvas id="gameCanvas"></canvas>
 	<!-- Vue caméra : scène DOM posée sur le canvas (script/core/scene_engine.js) -->
+	<!-- Animations du décor du bureau, au-dessus du canvas (script/mechanics/office_animation.js) -->
+	<div id="office-animations" class="office-animations"></div>
 	<div id="camera-scene" class="camera-scene" hidden></div>
 	<img id="gameCanvasGif" class="gameCanvas" style="display:none">
 
@@ -481,7 +483,7 @@
 		<script src="script/core/sprite_atlas.js"></script>
 		<script src="script/core/random_events_engine.js"></script>
 		<script src="script/core/scene_engine.js"></script>
-		<script src="script/core/gif_player.js"></script>
+		<script src="script/core/canvas_gif.js"></script>
 		<script src="script/core/sounds.js"></script>
 		<script src="script/core/language.js"></script>
 		<script src="script/core/reset_data.js"></script>

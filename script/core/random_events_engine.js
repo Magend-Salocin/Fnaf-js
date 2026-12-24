@@ -223,7 +223,7 @@ function getActiveEventForCamera(cameraId) {
 }
 
 /* ============================================================
-   BOUCLE PRINCIPALE (appelée depuis onCamera)
+   BOUCLE PRINCIPALE (appelée depuis updateCameraLogic, à pas fixe)
    ============================================================ */
 function updateRandomEvents(deltaSeconds, camera, room) {
   if (!camera) return;
