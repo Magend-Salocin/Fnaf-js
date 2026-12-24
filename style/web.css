@@ -283,21 +283,23 @@ html.touch-ui .retro-screen {
 }
 
 /* Lecture au doigt. Les logs sont dessinés sur 64 colonnes (cadres,
-   tableaux, points de conduite) : une colonne de 64 caractères alignée à
-   gauche garde leur mise en page, là où centrer chaque ligne la cassait.
-   70ch et non 64 : les traits de cadre (═, ║) sont un peu plus larges
-   que les lettres dans certaines polices et repoussaient le dernier
-   caractère à la ligne.
-   21 px de page font environ 14 px réels sur iPhone. Consolas n'existe pas
+   tableaux, points de conduite) : toutes les lignes partent du même bord
+   gauche, sinon leur mise en page se casse. Ce bord est placé pour centrer
+   une colonne de 66 caractères, mais une ligne plus longue continue vers la
+   droite et ne revient à la ligne qu'au bord de l'écran : une colonne de
+   largeur fixe coupait les cadres et les longues lignes au mauvais endroit.
+   17 px de page font environ 11 px réels sur iPhone. Consolas n'existe pas
    sur iPhone : Menlo à la place de Courier New, trop maigre. */
-.retro-shell-touch .retro-shell-line {
-    width: 70ch;
-    max-width: 100%;
-    margin-inline: auto;
-    text-align: left;
+.retro-shell-touch .retro-shell-log {
     font-family: Consolas, Menlo, monospace;
-    font-size: 21px;
-    line-height: 1.45;
+    font-size: 17px;
+    line-height: 1.4;
+    padding-left: max(0px, calc((100% - 66ch) / 2));
+}
+
+.retro-shell-touch .retro-shell-line {
+    font: inherit;
+    text-align: left;
     animation: shell-line-in 0.18s ease-out both;
 }
 
