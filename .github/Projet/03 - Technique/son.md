@@ -57,7 +57,9 @@ joueur n'a pas touché la page. Au premier `pointerdown`, `pointerup`,
 `touchend`, `click` ou `keydown` (écoutés en capture sur `document`), le
 moteur appelle `resume()`, et à chaque geste suivant si iOS l'a suspendu
 entre-temps. Un son en tampon lancé avant part dès la reprise. Sur iOS,
-chaque élément `<audio>` des sons longs est aussi lancé en muet puis arrêté
+chaque élément `<audio>` des sons longs est aussi lancé en muet (élément
+`muted` et GainNode à 0 : sur iPhone, `muted` seul laissait passer le son
+par la Web Audio, et les quarante sons longs partaient ensemble) puis arrêté
 pendant ce premier geste, sans quoi iOS refuserait de le jouer plus tard ; un
 son long dont la lecture a été refusée est relancé au geste suivant. Sur
 iOS 17 et plus, `navigator.audioSession.type = 'playback'` empêche le bouton
@@ -107,9 +109,12 @@ globalVolume × volumeDuGroupe × mixVolume × dynamicGain
 Il est appliqué au `GainNode` du son. Pour une boucle, le gain de fondu de
 chaque passage s'y multiplie, en amont.
 
-- `globalVolume` : réglage joueur, 0.4 par défaut.
-- `volumeDuGroupe` : `voice`, `ambient`, `metallic` ou `abnormal`, tous à 1 par
-  défaut. Le groupe est déduit de la `category` du son par
+- `globalVolume` : seul réglage proposé au joueur, 0.5 par défaut (panneau
+  de volume sur PC, sauvegardé sous `fnaf_audio_mixer_v3`). Sur écran
+  tactile, pas de panneau : le volume reste à 0.5 et le téléphone règle le
+  son.
+- `volumeDuGroupe` : `voice`, `ambient`, `metallic` ou `abnormal`, tous à 1,
+  sans réglage dans l'interface. Le groupe est déduit de la `category` du son par
   `getAudioGroupForSound()`.
 - `mixVolume` : équilibre entre les sons, calé sur le tableau de référence
   FNAF 1. C'est le seul niveau à toucher pour corriger un mixage.

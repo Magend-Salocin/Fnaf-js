@@ -127,6 +127,18 @@ html.touch-ui #camera-name {
 /* Portes et lumières : zones agrandies sans changer l'affichage. Porte et
    lumière d'un même côté sont à 77 px l'une de l'autre pour 50 px de haut :
    12 px de plus en haut et en bas ne les fait pas se chevaucher. */
+/* Pas de réglage du son au doigt : le téléphone a ses touches de volume. Le
+   bouton de retour à l'écran titre prend sa place. */
+html.touch-ui #volume-control {
+    display: none;
+}
+
+html.touch-ui .title-btn {
+    left: 12px;
+    min-height: 66px;
+    font-size: 10px;
+}
+
 /* Bouton de fermeture du terminal et du lecteur de cassettes : style de
    #camera-panel, en haut à droite. Le cadre clignote avec le voyant pour
    qu'on le repère tout de suite. */
@@ -192,8 +204,55 @@ html.touch-ui .tape-scene .vx90-close {
     display: none;
 }
 
+/* Au doigt, le terminal prend tout l'écran : c'est du texte à lire. Son
+   en-tête accueille le bouton de fermeture (#touch-close), en haut à
+   droite ; le journal prend toute la hauteur libre, les commandes restent
+   en bas. */
+html.touch-ui .retro-terminal-overlay {
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 4px;
+}
+
+html.touch-ui .retro-terminal {
+    /* La largeur est posée en style par RetroTerminal.show(). */
+    width: auto !important;
+    max-width: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+html.touch-ui .retro-header {
+    min-height: 71px;
+    padding-right: 250px;
+    font-size: 9px;
+}
+
+html.touch-ui .retro-footer {
+    display: none;
+}
+
+html.touch-ui .retro-screen {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px;
+}
+
+.retro-shell-touch {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
 .retro-shell-touch .retro-shell-log {
-    height: calc(70vh - 130px);
+    flex: 1;
+    height: auto;
+    min-height: 0;
 }
 
 /* Une seule rangée en bas, qu'on fait glisser du doigt : le document

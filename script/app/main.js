@@ -53,6 +53,43 @@ function handleOfficeMouseLook(event) {
   setOfficeLookTargetOffset(normalizedX);
 }
 
+/**
+ * Regard au doigt : on fait glisser le bureau comme une photo. La vue suit
+ * le déplacement du doigt, pas sa position : un glisser sur 60 % de la
+ * largeur de l'écran va d'un bord à l'autre. Un toucher sans glisser ne
+ * tourne pas la vue (il sert aux portes, au terminal, à la radio).
+ */
+function setupOfficeTouchLook() {
+  const DRAG_WIDTH_FOR_FULL_PAN = 0.6;
+  const TAP_TOLERANCE_PX = 10;
+  let drag = null;
+
+  document.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' || !event.isPrimary) return;
+    if (activeView !== 'office' || gameEnd) return;
+    if (event.target instanceof Element && event.target.closest('button, .btndoorAndLight')) return;
+    drag = { startX: event.clientX, startOffset: officeLookTargetOffset, moving: false };
+  });
+
+  document.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerType === 'mouse' || !event.isPrimary) return;
+
+    const deltaX = event.clientX - drag.startX;
+    if (!drag.moving && Math.abs(deltaX) < TAP_TOLERANCE_PX) return;
+    drag.moving = true;
+
+    if (typeof RandomEvents !== 'undefined') RandomEvents.notifyUserInput();
+    const viewportWidth = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    // Le regard va de -1 à 1 : une largeur de glisser vaut 2. Glisser vers
+    // la droite fait apparaître la gauche du bureau.
+    setOfficeLookTargetOffset(drag.startOffset - (deltaX / (viewportWidth * DRAG_WIDTH_FOR_FULL_PAN)) * 2);
+  });
+
+  const endDrag = () => { drag = null; };
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+}
+
 function openInfoComputerPanel() {
   if (gameEnd) return;
 
@@ -98,12 +135,12 @@ function setupEventListeners() {
 
   
 
-  // pointermove : survol à la souris, glisser au doigt (tactile). Un simple
-  // toucher n'émet pas de pointermove : pointerdown oriente aussi le regard.
-  document.addEventListener('pointermove', handleOfficeMouseLook);
-  document.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse') handleOfficeMouseLook(event);
+  // Souris : le regard suit la position du pointeur. Doigt : on fait
+  // glisser le bureau (setupOfficeTouchLook).
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') handleOfficeMouseLook(event);
   });
+  setupOfficeTouchLook();
 
   /*Objets cliquables du bureau (poste de radio...)*/
   document.addEventListener('pointermove', handleOfficeHotspotPointerMove);

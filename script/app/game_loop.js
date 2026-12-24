@@ -1,4 +1,6 @@
-_loadAudioMixerState();
+// Au doigt, pas de réglage du son : le volume du téléphone suffit, le jeu
+// garde son volume d'usine.
+if (!TouchControls.isTouchUi) _loadAudioMixerState();
 _syncMixerUI();
 
 // Dans la boucle gameLoop, ajoute :
@@ -131,8 +133,41 @@ function resizeCanvas() {
     canvas.height = window.innerHeight;
 }
 
+/** Libellé du bouton de retour à l'écran titre, dans la langue choisie. */
+function titleButtonText(key, fallback) {
+    return window.FNAF_TRANSLATIONS?.[window.selectedLanguage]?.panels?.[key] || fallback;
+}
+
+let titleConfirmTimer = null;
+
+function resetTitleButton() {
+    clearTimeout(titleConfirmTimer);
+    const button = document.getElementById('title-btn');
+    if (!button) return;
+    button.classList.remove('title-btn-confirm');
+    button.textContent = titleButtonText('titleButton', 'MENU');
+}
+
+/**
+ * Retour à l'écran titre pour relancer une partie. Un premier toucher
+ * demande confirmation (3 s), pour qu'un geste accidentel ne coupe pas la
+ * nuit. Le rechargement repart d'un état propre, comme au lancement, et
+ * passe chercher une nouvelle version au passage.
+ */
+function returnToTitle() {
+    const button = document.getElementById('title-btn');
+    if (!button.classList.contains('title-btn-confirm')) {
+        button.classList.add('title-btn-confirm');
+        button.textContent = titleButtonText('titleConfirm', 'CONFIRM?');
+        titleConfirmTimer = setTimeout(resetTitleButton, 3000);
+        return;
+    }
+    location.reload();
+}
+
 function Start(){
     hideAppVersion();
+    resetTitleButton();
     // Une mise à jour trouvée en pleine partie attend le prochain lancement (offline_mode.js).
     document.documentElement.classList.add('game-launched');
     document.getElementById('start-screen').classList.add('display-0');

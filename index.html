@@ -203,75 +203,27 @@
 				<div id="debug-journals-status" class="debug-status-box"></div>
 			</div>
 
-		<!-- Volume Control -->
+		<!-- Retour à l'écran titre, affiché une fois la partie lancée (returnToTitle(), script/app/game_loop.js) -->
+		<button id="title-btn" class="title-btn" type="button" onclick="returnToTitle()">MENU</button>
+
+		<!-- Volume : réglage général seul, masqué au doigt (le téléphone a ses touches de volume) -->
 		
 		<div id="volume-control">
 			<button id="volume-btn" onclick="toggleVolumePanel()" title="Volume">🔊</button>
 			<div id="volume-panel" class="hidden">
 				<div class="volume-row volume-row-main">
 					<span class="volume-row-title">General</span>
-					<span id="volume-label">40%</span>
+					<span id="volume-label">50%</span>
 					<input
 						type="range"
 						id="volume-slider"
 						class="volume-slider"
-						min="0" max="100" value="40"
+						min="0" max="100" value="50"
 						oninput="onVolumeSliderChange(this.value)"
 					>
 					<button id="volume-mute-btn" onclick="toggleMute()" title="Muet">🔈</button>
 				</div>
 
-				<div class="volume-row">
-					<span class="volume-row-title">Voix</span>
-					<span id="volume-voice-label" class="volume-group-label">100%</span>
-					<input
-						type="range"
-						id="volume-voice-slider"
-						class="volume-slider"
-						min="0" max="100" value="100"
-						oninput="onAudioGroupSliderChange('voice', this.value)"
-					>
-				</div>
-
-				<div class="volume-row">
-					<span class="volume-row-title">Ambiance</span>
-					<span id="volume-ambient-label" class="volume-group-label">100%</span>
-					<input
-						type="range"
-						id="volume-ambient-slider"
-						class="volume-slider"
-						min="0" max="100" value="100"
-						oninput="onAudioGroupSliderChange('ambient', this.value)"
-					>
-				</div>
-
-				<div class="volume-row">
-					<span class="volume-row-title">Metallique</span>
-					<span id="volume-metallic-label" class="volume-group-label">100%</span>
-					<input
-						type="range"
-						id="volume-metallic-slider"
-						class="volume-slider"
-						min="0" max="100" value="100"
-						oninput="onAudioGroupSliderChange('metallic', this.value)"
-					>
-				</div>
-
-				<div class="volume-row">
-					<span class="volume-row-title">Anormal</span>
-					<span id="volume-abnormal-label" class="volume-group-label">100%</span>
-					<input
-						type="range"
-						id="volume-abnormal-slider"
-						class="volume-slider"
-						min="0" max="100" value="100"
-						oninput="onAudioGroupSliderChange('abnormal', this.value)"
-					>
-				</div>
-
-				<div class="volume-row volume-row-reset">
-					<button id="volume-reset-btn" onclick="resetAudioMixer()" title="Revenir au mixage d'origine">Réglages par défaut</button>
-				</div>
 			</div>
 		</div>
 

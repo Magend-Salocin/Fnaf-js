@@ -155,6 +155,13 @@ function _unlockStreamElement(soundInfo) {
     const element = soundInfo.element;
     soundInfo.streamUnlocking = true;
     element.muted = true;
+    // Branché sur la Web Audio, l'élément peut sonner malgré `muted` sur
+    // iPhone : les quarante sons longs partaient ensemble au premier
+    // toucher. Le GainNode à 0 les fait taire pour de bon.
+    if (soundInfo.gainNode) {
+        soundInfo.gainNode.gain.cancelScheduledValues(_audioContext.currentTime);
+        soundInfo.gainNode.gain.setValueAtTime(0, _audioContext.currentTime);
+    }
 
     element.play()
         .then(() => {
@@ -168,6 +175,7 @@ function _unlockStreamElement(soundInfo) {
         .finally(() => {
             soundInfo.streamUnlocking = false;
             element.muted = false;
+            _applySoundVolume(soundInfo);
         });
 }
 
@@ -370,10 +378,11 @@ function _resumeAudioFromBackground() {
  * par le `mixVolume` de chaque entrée de game_sounds.json, calé sur le tableau
  * de référence FNAF 1. Un groupe réglé ailleurs qu'à 1 est une préférence du
  * joueur, pas une correction du mixage. Le volume général est le seul niveau
- * d'écoute à ajuster.
+ * d'écoute à ajuster, et le seul réglage proposé au joueur (sur PC : sur
+ * écran tactile, il reste à sa valeur d'usine et le téléphone règle le son).
  */
 const AUDIO_MIXER_DEFAULTS = Object.freeze({
-    globalVolume: 0.4,
+    globalVolume: 0.5,
     groups: Object.freeze({
         voice: 1,
         ambient: 1,
@@ -393,7 +402,7 @@ let globalVolume = AUDIO_MIXER_DEFAULTS.globalVolume;
  * changent, pour qu'un ancien enregistrement ne remette pas des valeurs
  * calées sur un mixage qui n'existe plus.
  */
-const AUDIO_MIXER_STORAGE_KEY = 'fnaf_audio_mixer_v2';
+const AUDIO_MIXER_STORAGE_KEY = 'fnaf_audio_mixer_v3';
 
 /**
  * Volumes par groupe de sons (0.0 à 1.0).
