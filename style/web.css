@@ -18,6 +18,18 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* La page ne défile jamais au doigt : sur iPhone, un document à peine plus
+   haut que l'écran pouvait glisser et laisser apparaître du noir. */
+html.touch-ui,
+html.touch-ui body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
 #__game,
 .btndoorAndLight,
 .tape-card {

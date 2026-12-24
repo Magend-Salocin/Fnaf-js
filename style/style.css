@@ -512,10 +512,19 @@ button {
   cursor: pointer;
 }
 
+/* Le canvas du bureau et son équivalent GIF sont fixés sur tout l'écran.
+   Dans le flux de la page, le moindre élément placé avant eux les
+   poussait vers le bas et laissait une bande noire en haut. z-index -1 :
+   positionnés, ils passeraient sinon devant les boutons du bureau placés
+   avant eux dans la page. */
+#gameCanvas,
 .gameCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   display: block;
-  width: 98vw;
-  height: 98vh;
+  width: 100%;
+  height: 100%;
   border: none;
   margin: 0;
   padding: 0;

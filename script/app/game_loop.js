@@ -127,11 +127,23 @@ function onNewTurn(currentTurn) {
   }
 }
 
-// Fonction pour redimensionner le canvas
+/*
+ * Le canvas est fixé sur tout l'écran (style.css, #gameCanvas) : on cale sa
+ * résolution sur la taille où il est réellement affiché. innerHeight peut
+ * être en retard sur iPhone (rotation, lancement depuis l'écran d'accueil)
+ * et laissait une bande noire en haut.
+ */
 function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const width = canvas.clientWidth || window.innerWidth;
+    const height = canvas.clientHeight || window.innerHeight;
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
 }
+
+// iOS publie la nouvelle taille un peu après la rotation : on remesure
+// encore une fois une fois l'écran stabilisé.
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 350));
+window.visualViewport?.addEventListener('resize', resizeCanvas);
 
 /** Libellé du bouton de retour à l'écran titre, dans la langue choisie. */
 function titleButtonText(key, fallback) {
