@@ -72,12 +72,16 @@ Fichiers supprimés du dépôt (branche `v2/main`), aucun n'étant référencé 
 | --- | --- |
 | `web/sw.js` | Service worker, copié à la racine du site pour couvrir tout le jeu |
 | `precache-manifest.js` | Généré au build : liste des fichiers de code et deux empreintes, `version` (code) et `mediaVersion` (images et sons) |
-| `script/web/offline_mode.js` | Enregistre le service worker, seulement en HTTPS hors Electron |
+| `script/web/offline_mode.js` | Retire l'écran de chargement, enregistre le service worker (seulement en HTTPS hors Electron) et gère l'écran de mise à jour |
 
 Stratégie choisie pour ne pas imposer 450 Mo au premier lancement :
 
 - le code (HTML, JS, CSS, JSON, TXT, moins de 1 Mo) est téléchargé à l'installation du service worker ;
 - chaque image ou son est mis en cache la première fois que le jeu le charge. Le moteur de sons télécharge les sons courts dès l'ouverture de la page (`script/core/sounds.js`, préchargement), donc ils sont en cache après un premier lancement en ligne. Les sons longs (`stream`) et les bruitages rares (`misc`) ne le sont qu'une fois joués. Les images de salles et d'événements ne le sont qu'une fois vues.
+
+Le service worker télécharge le code avec `cache: 'reload'`, sans quoi le cache HTTP de GitHub Pages (10 min) pouvait lui servir d'anciens fichiers.
+
+Écran de chargement : `#boot-screen`, en tête de `<body>` avec ses styles en ligne, couvre la page en noir (« CHARGEMENT · LOADING ») jusqu'à ce que le document soit prêt. La police Google Fonts est chargée sans bloquer l'affichage : hors ligne ou sur un réseau lent, la page restait blanche en l'attendant. Quand le navigateur trouve une nouvelle version au lancement (service worker déjà installé) et que la partie n'a pas commencé (`html.game-launched`, posé par `Start()`), l'écran affiche « MISE À JOUR · UPDATING » pendant le téléchargement, puis la page se recharge sur la nouvelle version (`controllerchange`). En pleine partie, la mise à jour attend le lancement suivant. Au bout de 30 s ou si le téléchargement échoue, l'écran se retire et le joueur garde l'ancienne version.
 
 Conséquence : hors ligne, une image jamais affichée en ligne manque. Pour un testeur, jouer une nuit en ligne suffit à remplir l'essentiel.
 

@@ -133,6 +133,8 @@ function resizeCanvas() {
 
 function Start(){
     hideAppVersion();
+    // Une mise à jour trouvée en pleine partie attend le prochain lancement (offline_mode.js).
+    document.documentElement.classList.add('game-launched');
     document.getElementById('start-screen').classList.add('display-0');
     document.querySelector('.preloader').classList.remove('display-0', 'display-1')
     document.querySelector('.transition').classList.remove('display-0', 'display-1')

@@ -25,7 +25,9 @@ const MEDIA_CACHE = `${PREFIX}media-${mediaVersion}`;
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CODE_CACHE)
-      .then(cache => cache.addAll(files.map(file => new URL(file, self.location).href)))
+      // cache: 'reload' : sans cela, GitHub Pages (10 min de cache HTTP)
+      // pouvait servir d'anciens fichiers à la nouvelle version.
+      .then(cache => cache.addAll(files.map(file => new Request(new URL(file, self.location).href, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   );
 });
