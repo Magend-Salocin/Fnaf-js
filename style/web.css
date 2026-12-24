@@ -65,7 +65,7 @@ body {
    agrandir leurs zones. Le plan reste affiché en bas à droite, au-dessus
    de la barre, pour situer la caméra regardée. */
 html.touch-ui #cameraLayout {
-    right: 12px;
+    right: calc(12px + env(safe-area-inset-right));
     bottom: 86px;
     width: 350px;
     height: 300px;
@@ -134,7 +134,7 @@ html.touch-ui #volume-control {
 }
 
 html.touch-ui .title-btn {
-    left: 12px;
+    left: calc(12px + env(safe-area-inset-left));
     min-width: 66px;
     height: 66px;
     padding: 0 20px;
@@ -156,7 +156,7 @@ html.touch-ui .title-btn-icon i {
 #touch-close {
     position: fixed;
     top: 8px;
-    right: 12px;
+    right: calc(12px + env(safe-area-inset-right));
     z-index: 1000001;
     width: 220px;
     height: 63px;
