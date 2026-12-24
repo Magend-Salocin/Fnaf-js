@@ -13,6 +13,7 @@ de tâches et des notes de travail, pas de la documentation.
 | Comment marche FNAF 1, et ce que le remake en a fait | [00 - Origine/Origine.md](00%20-%20Origine/Origine.md) |
 | Les phases de Foxy et leurs seuils | [01 - Game Design/Foxy/](01%20-%20Game%20Design/Foxy/) |
 | Le rendu du bureau et le scroll des portes | [01 - Game Design/bureau.md](01%20-%20Game%20Design/bureau.md) |
+| Le bureau des archives (cassettes, terminal, journaux hors nuit) | [01 - Game Design/archives.md](01%20-%20Game%20Design/archives.md) |
 | Qui est un enfant, à quel animatronic il est lié | [02 - Lore/Catalogue Fazbear/](02%20-%20Lore/Catalogue%20Fazbear/) |
 | Les règles d'écriture des logs du terminal | [02 - Lore/CANON_LOGS.md](02%20-%20Lore/CANON_LOGS.md) |
 | Les images et sons d'événements à produire | [04 - Production/Evenements_Production.md](04%20-%20Production/Evenements_Production.md) |
@@ -45,6 +46,7 @@ Mécaniques de jeu : ce que fait le jeu, et pourquoi.
 | Fichier | Contenu |
 |---------|---------|
 | [bureau.md](01%20-%20Game%20Design/bureau.md) | Audit du rendu du bureau : synchronisation des overlays de portes, repères canvas et DOM |
+| [archives.md](01%20-%20Game%20Design/archives.md) | Bureau des archives : revoir cassettes, terminal et journaux hors nuit |
 | [new.md](01%20-%20Game%20Design/new.md) | Pistes de design : Golden Freddy comme indicateur psychologique |
 | [Foxy/FOXY_DEBUG_GUIDE.md](01%20-%20Game%20Design/Foxy/FOXY_DEBUG_GUIDE.md) | Boutons de debug de Foxy, phases et agressivité |
 | [Foxy/FOXY_INTEGRATION_SUMMARY.md](01%20-%20Game%20Design/Foxy/FOXY_INTEGRATION_SUMMARY.md) | Ce que l'intégration de Foxy a créé et modifié |

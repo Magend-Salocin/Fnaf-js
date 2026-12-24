@@ -122,8 +122,10 @@ const JournalViewer = (() => {
    *   libellé du bouton et le complément de journaux garanti. Omettre pour
    *   une simple consultation (cf. debugShowJournals()).
    * @param {Function} onDone - Appelé à la fermeture de la scène.
+   * @param {string} [buttonText] - Libellé du bouton, à la place de celui
+   *   déduit de la nuit (bureau des archives : « FERMER »).
    */
-  function open(night, onDone){
+  function open(night, onDone, buttonText){
     if (!els.scene) cacheDom();
 
     if (Number.isFinite(night)) ensureNightJournals(night);
@@ -141,7 +143,7 @@ const JournalViewer = (() => {
 
     index = items.length - 1;
     onDoneCallback = onDone;
-    els.btnContinue.textContent = continueLabel(night);
+    els.btnContinue.textContent = buttonText || continueLabel(night);
     render();
 
     els.scene.hidden = false;

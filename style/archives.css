@@ -1,0 +1,65 @@
+/* Bureau des archives (script/mechanics/archives.js) : le bureau du jeu
+   au calme, sans rien de la nuit. html.archives-mode est posé à l'ouverture. */
+
+.archives-panel {
+    display: none;
+}
+
+html.archives-mode .archives-panel {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 999;
+    display: flex;
+    gap: 12px;
+    transform: translateX(-50%);
+}
+
+.archives-panel button {
+    min-width: 200px;
+    height: 56px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid #3a6d85;
+    border-radius: 2px;
+    background: rgba(8, 8, 8, 0.92);
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.9), inset 0 0 12px rgba(40, 170, 255, 0.12);
+    color: #66c8ff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.archives-panel button:disabled {
+    border-color: #2a2a2a;
+    color: #4a5a63;
+    box-shadow: none;
+    cursor: default;
+}
+
+html.touch-ui .archives-panel button {
+    min-width: 240px;
+    height: 70px;
+    font-size: 12px;
+}
+
+/* Lumière tamisée : le poste est au repos. */
+html.archives-mode #gameCanvas,
+html.archives-mode #office-animations {
+    filter: brightness(0.7);
+}
+
+/* Rien de la nuit : énergie, horloge, caméras, portes. */
+html.archives-mode #camera-panel,
+html.archives-mode #powerUsage,
+html.archives-mode #usage-status,
+html.archives-mode #time-status,
+html.archives-mode #camera-quick,
+html.archives-mode #cameraLayout,
+html.archives-mode #office-look-controls,
+html.archives-mode #_left,
+html.archives-mode #_right {
+    display: none !important;
+}

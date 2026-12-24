@@ -29,7 +29,11 @@
         "touchFooterClose": "TOUCHER POUR FERMER",
         "tapePlaying": "EN LECTURE",
         "titleButton": "ECRAN TITRE",
-        "titleConfirm": "QUITTER LA NUIT ?"
+        "titleConfirm": "QUITTER LA NUIT ?",
+        "archivesTapes": "CASSETTES",
+        "archivesTerminal": "TERMINAL",
+        "archivesJournals": "JOURNAUX",
+        "archivesClose": "FERMER"
       },
       "powerPanel": {
         "officePrefix": "BUREAU",
@@ -87,7 +91,8 @@
       },
       "gameOverScreen": {
         "backHome": "RETOUR A L'ACCUEIL"
-      }
+      },
+      "archivesMenu": "Archives"
     },
     "en": {
       "languageTitle": "Choose your language",
@@ -117,7 +122,11 @@
         "touchFooterClose": "TAP TO CLOSE",
         "tapePlaying": "PLAYING",
         "titleButton": "TITLE SCREEN",
-        "titleConfirm": "QUIT THE NIGHT?"
+        "titleConfirm": "QUIT THE NIGHT?",
+        "archivesTapes": "TAPES",
+        "archivesTerminal": "TERMINAL",
+        "archivesJournals": "JOURNALS",
+        "archivesClose": "CLOSE"
       },
       "powerPanel": {
         "officePrefix": "OFFICE",
@@ -175,7 +184,8 @@
       },
       "gameOverScreen": {
         "backHome": "BACK TO MENU"
-      }
+      },
+      "archivesMenu": "Archives"
     }
   }
 }

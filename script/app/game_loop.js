@@ -157,7 +157,8 @@ function resetTitleButton() {
  */
 function returnToTitle() {
     const button = document.getElementById('title-btn');
-    if (!button.classList.contains('title-btn-confirm')) {
+    // Hors nuit (bureau des archives), rien à perdre : pas de confirmation.
+    if (!Archives.isActive() && !button.classList.contains('title-btn-confirm')) {
         button.classList.add('title-btn-confirm');
         document.getElementById('title-btn-text').textContent = titleButtonText('titleConfirm', 'CONFIRM?');
         titleConfirmTimer = setTimeout(resetTitleButton, 3000);

@@ -37,6 +37,7 @@
 	<link rel="stylesheet" href="style/ending.css">
 	<link rel="stylesheet" href="style/game_over.css">
 	<link rel="stylesheet" href="style/web.css">
+	<link rel="stylesheet" href="style/archives.css">
 
 </head>
 <body>
@@ -77,7 +78,9 @@
         <div class="start">
             <aside class="menu">
 				<h1 id="game-title">Five<br> Night <br>at<br> Freddy's</h1>
-                <a href="#" id="start-game" onclick="Start();">Start Game</a> 
+                <a href="#" id="start-game" onclick="Start();">Start Game</a>
+				<!-- Bureau des archives : cassettes, terminal et journaux déjà trouvés (script/mechanics/archives.js) -->
+				<a href="#" id="archives-link" onclick="Archives.open(); return false;">Archives</a>
 				<a href=".github/Projet/_editor_log/editor.html" id="log-editor-link">Éditeur des logs</a>
 				<a href="#" id="reset-data">Tout effacer</a>
             </aside>
@@ -260,6 +263,13 @@
 	<!-- Vue caméra : scène DOM posée sur le canvas (script/core/scene_engine.js) -->
 	<!-- Animations du décor du bureau, au-dessus du canvas (script/mechanics/office_animation.js) -->
 	<div id="office-animations" class="office-animations"></div>
+
+	<!-- Boutons du bureau des archives, affichés en html.archives-mode (script/mechanics/archives.js) -->
+	<div id="archives-panel" class="archives-panel">
+		<button id="archives-tapes" type="button"></button>
+		<button id="archives-terminal" type="button"></button>
+		<button id="archives-journals" type="button"></button>
+	</div>
 	<div id="camera-scene" class="camera-scene" hidden></div>
 	<img id="gameCanvasGif" class="gameCanvas" style="display:none">
 
@@ -473,6 +483,7 @@
 		<script src="script/mechanics/tape_analyser.js"></script>
 		<script src="script/mechanics/tape.js"></script>
 		<script src="script/mechanics/journal.js"></script>
+		<script src="script/mechanics/archives.js"></script>
 		<script src="script/mechanics/ending.js"></script>
 
 		<script src="script/mechanics/office_screen.js"></script>

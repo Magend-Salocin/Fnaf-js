@@ -175,6 +175,8 @@
     };
 
     (typeof cameras !== 'undefined' ? cameras : []).forEach(camera => {
+      // Le bureau (safe) figure dans `cameras` mais n'est pas filmé.
+      if (camera.id === 'safe') return;
       if (!CAMERA_SCENES[camera.id]) report(`Caméra ${camera.id} : aucune scène dans camera_scenes.json.`);
     });
 

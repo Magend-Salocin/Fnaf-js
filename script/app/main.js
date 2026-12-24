@@ -93,6 +93,18 @@ function setupOfficeTouchLook() {
 function openInfoComputerPanel() {
   if (gameEnd) return;
 
+  if (Archives.isActive()) {
+    RetroTerminal.shell({
+      title: "ARCHIVES // CONSULTATION",
+      intro: "Archives locales.\nSeules les entrees deja consultees sont disponibles.",
+      onCommand: raw => LoreCore.handleArchiveCommand(raw),
+      quickCommands: () => ['HELP', ...LoreCore.listConsultedCommands()],
+      typewriterSpeed: 14,
+      ambientGlitch: false
+    });
+    return;
+  }
+
   RetroTerminal.shell({
       title: "ARCHIVES // ACCES NON REFERENCE",
       intro: "Connexion établie...\nTapez HELP pour les commandes publiques.",

@@ -174,8 +174,24 @@ h1 {
     left: 23%;
 }
 
+/* Bureau des archives (script/mechanics/archives.js). L'éditeur des logs
+   descend d'un cran ; il n'existe pas sur le site publié. */
+#archives-link {
+    position: absolute;
+    top: 78%;
+    left: 23%;
+    font-weight: 100;
+    font-size: 22px;
+    color: #fff;
+    text-decoration: none;
+}
+
+#archives-link:hover:before {
+    content: "> "
+}
+
 #log-editor-link {
-    top: 79%;
+    top: 84%;
     left: 23%;
 }
 
@@ -205,7 +221,7 @@ h1 {
 
 #reset-data {
     position: absolute;
-    top: 88%;
+    top: 90%;
     left: 23%;
     font-size: 12px;
     color: #8a8a8a;

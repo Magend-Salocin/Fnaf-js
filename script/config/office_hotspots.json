@@ -28,6 +28,7 @@
     {
       "id": "cameras",
       "action": "toggleCameraView",
+      "available": "duringNight",
       "tooltip": "cameraFooter",
       "zones": {
         "safe_room_left_light_0_right_light_0": { "x": 0.5388, "y": 0.4528, "width": 0.0894, "height": 0.2111 },

@@ -314,6 +314,52 @@ const LoreCore = (() => {
     }
 
     /* ---------------------------------------------------------
+       ARCHIVES — terminal du bureau des archives (script/mechanics/
+       archives.js). On n'y relit que les entrées déjà consultées en
+       nuit, sans verrou de nuit ni d'heure, et rien ne s'y débloque.
+       --------------------------------------------------------- */
+
+    /** Nom sous lequel un log est marqué trouvé (champ markFound). */
+    function foundNameOf(cmd) {
+        const data = typeof getLog === "function" ? getLog(cmd) : null;
+        if (!data || data.markFound === false) return null;
+        return typeof data.markFound === "string" ? data.markFound : cmd;
+    }
+
+    /** Commandes déjà consultées au moins une fois, par ordre alphabétique. */
+    function listConsultedCommands() {
+        if (typeof LOG_FILES === "undefined") return [];
+        return LOG_FILES.filter(cmd => {
+            const name = foundNameOf(cmd);
+            return name !== null && isFound(name);
+        }).sort();
+    }
+
+    function handleArchiveCommand(rawInput) {
+        const cmd = (rawInput || "").trim().toUpperCase();
+        if (cmd === "") return null;
+
+        const consulted = listConsultedCommands();
+
+        if (cmd === "HELP") {
+            if (consulted.length === 0) {
+                return { text: "AUCUNE ENTREE CONSULTEE POUR L'INSTANT.", glitch: false };
+            }
+            return {
+                text: ["ENTREES CONSULTEES :", ...toColumns(consulted, 4)].join("\n"),
+                glitch: false
+            };
+        }
+
+        if (!consulted.includes(cmd)) {
+            return { text: "ENTREE NON ARCHIVEE.", glitch: false };
+        }
+
+        const data = getLog(cmd);
+        return { text: data.text, sequence: data.steps, glitch: data.glitch ?? false };
+    }
+
+    /* ---------------------------------------------------------
        ÉVÉNEMENT AMBIANT — branché sur RetroTerminal.shell({idleEvent})
        --------------------------------------------------------- */
 
@@ -340,6 +386,8 @@ const LoreCore = (() => {
         isFound,
         listAvailableCommands,
         countLockedCommands,
+        listConsultedCommands,
+        handleArchiveCommand,
         get state() { return state; }
     };
 

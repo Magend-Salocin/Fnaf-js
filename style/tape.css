@@ -430,8 +430,8 @@
    l'unité. */
 html.touch-ui .tape-scene .vx90-overlay{ padding: 4px; }
 html.touch-ui .tape-scene .vx90{ width: 100%; }
-/* Le bouton du son, fixé en haut à gauche, recouvrait le titre. */
-html.touch-ui .tape-scene .vx90-header{ padding-left: 72px; }
+/* Le bouton menu (☰), fixé en haut à gauche, recouvrait le titre. */
+html.touch-ui .tape-scene .vx90-header{ padding-left: 92px; }
 html.touch-ui .tape-scene .vx90-header-status,
 html.touch-ui .tape-scene .vx90-footer{ display: none; }
 html.touch-ui .tape-scene .vx90-body{ gap: 10px; padding: 8px 12px; }

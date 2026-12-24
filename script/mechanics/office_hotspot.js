@@ -108,7 +108,9 @@ function resolveOfficeHotspotBox(rect, layout) {
  */
 const OFFICE_HOTSPOT_CONDITIONS = Object.freeze({
   phoneCallActive: () => currentNight?.isPhoneCallActive() === true,
-  tapePlaying: () => typeof TapeScene !== 'undefined' && TapeScene.isPlaying()
+  tapePlaying: () => typeof TapeScene !== 'undefined' && TapeScene.isPlaying(),
+  // Pas de caméras dans le bureau des archives (script/mechanics/archives.js).
+  duringNight: () => !Archives.isActive()
 });
 
 /**
